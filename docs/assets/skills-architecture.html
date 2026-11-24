@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills 仓库 · 架构</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif TC', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1280px; width: 100%; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 0.8rem;
+    }
+
+    .lede {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--color-muted);
+      max-width: 62ch;
+      margin-bottom: 2rem;
+    }
+
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Systems architecture · Diagram Design</p>
+    <h1>Skills 仓库：从上游到客户端</h1>
+    <p class="lede">上游 submodule → 采集与评审 → CSV 元数据 → skills/ 分发 → 客户端联接。人工评审闸门是唯一入口：报告「确认」列没有 ✅，脚本不会引入任何 skill。</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="skills-arch-title skills-arch-desc">
+        <title id="skills-arch-title">Skills repository, end to end</title>
+        <desc id="skills-arch-desc">Architecture diagram: upstream git repositories populate a read-only submodule cache, scripts turn them into review reports, an approved report is imported and registered in two CSV files, copied into the categorized skill library, and linked into client tools by installer scripts.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Zone: the git working tree (drawn first) -->
+        <rect x="224" y="176" width="832" height="328" rx="8"
+              fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <rect x="232" y="180" width="56" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="260" y="189" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.14em">REPOSITORY</text>
+
+        <!-- Arrows first, behind boxes -->
+        <line x1="200" y1="252" x2="240" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="368" y1="252" x2="408" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="536" y1="252" x2="576" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="704" y1="252" x2="744" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="872" y1="252" x2="912" y2="252" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <line x1="1040" y1="252" x2="1080" y2="252" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Import writes the registry -->
+        <path d="M 808,296 V 392" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Sync reads the registry (passive, dashed) -->
+        <path d="M 880,436 H 996 Q 1004,436 1004,428 V 296"
+              fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels, masked and 10px clear of their strokes -->
+        <rect x="818" y="338" width="36" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="836" y="348" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">WRITE</text>
+
+        <rect x="1014" y="356" width="32" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="1030" y="366" fill="#5a6580" font-size="8" font-family="'Geist Mono', ui-monospace, monospace"
+              text-anchor="middle" letter-spacing="0.06em">READ</text>
+
+        <!-- Node: Upstream repos -->
+        <rect x="72" y="208" width="128" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="72" y="208" width="128" height="88" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="80" y="216" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.20)" stroke-width="0.8"/>
+        <text x="108" y="225" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="136" y="256" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Upstream repos</text>
+
+        <!-- Node: sources/ submodule cache -->
+        <rect x="240" y="208" width="128" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="240" y="208" width="128" height="88" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="248" y="216" width="40" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+        <text x="276" y="225" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SUB</text>
+        <text x="304" y="248" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">sources/ cache</text>
+        <text x="304" y="266" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">git submodule</text>
+
+        <!-- Node: Intake scripts -->
+        <rect x="408" y="208" width="128" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="408" y="208" width="128" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="416" y="216" width="44" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.20)" stroke-width="0.8"/>
+        <text x="438" y="225" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SCRIPT</text>
+        <text x="472" y="248" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Intake scripts</text>
+        <text x="472" y="264" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">add_source.py</text>
+        <text x="472" y="278" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">analyze.py</text>
+
+        <!-- Node: Review gate (focal) -->
+        <rect x="576" y="208" width="128" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="576" y="208" width="128" height="88" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <rect x="584" y="216" width="40" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+        <text x="612" y="225" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">GATE</text>
+        <text x="640" y="256" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Review gate</text>
+
+        <!-- Node: Sync pipeline -->
+        <rect x="744" y="208" width="128" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="744" y="208" width="128" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="752" y="216" width="44" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.20)" stroke-width="0.8"/>
+        <text x="774" y="225" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SCRIPT</text>
+        <text x="808" y="256" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Sync pipeline</text>
+
+        <!-- Node: skills/ library (focal) -->
+        <rect x="912" y="208" width="128" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="912" y="208" width="128" height="88" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <rect x="920" y="216" width="40" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+        <text x="948" y="225" fill="#bf4520" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LIB</text>
+        <text x="976" y="248" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">skills/</text>
+        <text x="976" y="266" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">16 skills · 6 dirs</text>
+
+        <!-- Node: Client links -->
+        <rect x="1080" y="208" width="128" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="1080" y="208" width="128" height="88" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <rect x="1088" y="216" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.20)" stroke-width="0.8"/>
+        <text x="1116" y="225" fill="#5a6580" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">EXT</text>
+        <text x="1144" y="256" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Client links</text>
+
+        <!-- Node: Metadata CSVs -->
+        <rect x="736" y="392" width="144" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="736" y="392" width="144" height="88" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="744" y="400" width="40" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.40)" stroke-width="0.8"/>
+        <text x="772" y="409" fill="#4f5d75" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SUB</text>
+        <text x="808" y="432" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Metadata CSVs</text>
+        <text x="808" y="448" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3rd-skills.csv</text>
+        <text x="808" y="462" fill="#4f5d75" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">sub-repo.csv</text>
+
+        <!-- Legend strip -->
+        <line x1="72" y1="584" x2="1208" y2="584" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="72" y="608" fill="#4f5d75" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="72" y="622" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="92" y="632" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Focal / human gate</text>
+
+        <rect x="200" y="622" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="220" y="632" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Script</text>
+
+        <rect x="288" y="622" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="308" y="632" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Store</text>
+
+        <rect x="384" y="622" width="14" height="10" rx="2" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"/>
+        <text x="404" y="632" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">External</text>
+
+        <line x1="504" y1="627" x2="532" y2="627" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <text x="540" y="632" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Publish flow</text>
+
+        <line x1="624" y1="627" x2="652" y2="627" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="660" y="632" fill="#4f5d75" font-size="8.5" font-family="'Geist', system-ui, sans-serif">Registry read</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
