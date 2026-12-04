@@ -14,7 +14,7 @@ graph TB
     A2[GitHub 仓库 2] -->|add_source.py| B
     A3[其他 Git 源] -->|add_source.py| B
     B -->|analyze.py| F[docs/reports/]
-    F -->|import.py| D[skills/ (6 分类)]
+    F -->|import.py| D[skills/ (5 分类)]
     F -->|import.py| E[data/ (CSV)]
     B -->|update.py| B
     B -->|diff.py| F
@@ -27,7 +27,7 @@ graph TB
 
 | 模块 | 描述 | 链接 |
 |------|------|------|
-| skills | 分类 skills 目录，opencode 扫描入口 | [skills/](../../skills/) |
+| skills | 分类 skills 目录，多客户端扫描入口（opencode / Claude Code / DSH） | [skills/](../../skills/) |
 | sources | 第三方 git 源码缓存 | [sources/](../../sources/) |
 | data | CSV 元数据管理 | [data/](../../data/) |
 | scripts | Python 自动化脚本 | [scripts/](../../scripts/) |
@@ -115,7 +115,7 @@ sequenceDiagram
 ### 架构选择
 
 - **决策**: 采用 `sources/` submodule 缓存 + `skills/` 分类的分离架构
-- **理由**: sources/ 使用 git submodule 保留完整 git 历史，同时 opencode 只扫描 `skills/` 避免干扰
+- **理由**: sources/ 使用 git submodule 保留完整 git 历史，同时客户端只扫描 `skills/` 避免干扰
 - **替代方案**: 裸 git clone（放弃，无法追踪版本）
 
 ### 技术栈
@@ -184,7 +184,7 @@ graph LR
 |------|------|------|
 | Python | 3.9+ | 脚本运行环境 |
 | Git | 2.0+ | 源码管理 |
-| opencode | 最新 | skills 扫描与加载 |
+| opencode / Claude Code / DSH | 最新 | skills 扫描与加载 |
 
 ### 脚本执行约束
 
@@ -196,6 +196,6 @@ graph LR
 
 | 约束 | 说明 |
 |------|------|
-| opencode 扫描路径 | 仅 `skills/` 目录会被扫描 |
+| 客户端扫描路径 | 仅 `skills/` 目录会被扫描 |
 | Skill 格式 | 每个 skill 必须包含 `SKILL.md` |
 | 兼容性 | 兼容 opencode 和 Claude Code 的 skill 格式 |

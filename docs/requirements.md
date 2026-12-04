@@ -80,7 +80,7 @@
 
 #### NF3: 兼容性
 - 兼容 opencode 和 Claude Code 的 skill 格式
-- skills/ 目录结构不破坏 opencode 扫描机制
+- skills/ 目录结构不破坏客户端扫描机制
 
 #### NF4: 性能
 - scripts/ 脚本执行时间 < 30s（单次分析/同步）
@@ -98,7 +98,7 @@
 
 | 约束 | 说明 |
 |------|------|
-| opencode 扫描路径 | 仅 `skills/` 目录会被扫描 |
+| 客户端扫描路径 | 仅 `skills/` 目录会被扫描 |
 | Skill 格式 | 每个 skill 必须包含 `SKILL.md` |
 | Python 版本 | scripts/ 使用 Python 3.9+ |
 | Git 依赖 | sources/ 需要 git clone/pull 能力 |
@@ -124,7 +124,7 @@
 
 | ID | 验收项 | 标准 |
 |----|--------|------|
-| AC1 | 目录结构 | skills/ 下 6 个分类目录全部存在 |
+| AC1 | 目录结构 | skills/ 下 5 个分类目录全部存在 |
 | AC2 | 核心文档 | README.md、AGENTS.md、design/README.md、requirements.md、decisions.md 均存在且非空 |
 | AC3 | 首次引入 | 至少 1 个第三方 skill 成功引入到 skills/ |
 | AC4 | 报告生成 | 至少 1 份调研报告存在于 docs/reports/ |
@@ -144,7 +144,7 @@
 ├── LICENSE                             # 许可证
 ├── .gitignore
 │
-├── skills/                             # opencode 扫描目录
+├── skills/                             # 客户端扫描目录
 │   ├── meta/                           # agent 元能力、工具链、行为约束
 │   │   └── <skill-name>/SKILL.md
 │   ├── engineering/                    # 编码、测试、调试、CI/CD、项目结构
@@ -173,7 +173,7 @@
 **说明：**
 - `skills/` 是 opencode 唯一扫描路径
 - 每个分类作为 skills/ 的子目录，skill 以 `<skill-name>/SKILL.md` 形式存放
-- `sources/` 仅作为第三方源码缓存，不参与 opencode 扫描
+- `sources/` 仅作为第三方源码缓存，不参与客户端扫描
 - `data/` 存放脚本维护的 CSV 数据，不手动编辑
 - `docs/reports/` 按需创建，每个 source 一份报告
 

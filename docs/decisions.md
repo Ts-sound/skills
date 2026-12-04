@@ -7,16 +7,16 @@
 
 ### 背景
 
-需要建立一个第三方 skills 的统一管理机制，既要保留完整 git 历史，又要让 opencode 能正确扫描。
+需要建立一个第三方 skills 的统一管理机制，既要保留完整 git 历史，又要让各客户端（opencode / Claude Code / DSH）能正确扫描。
 
 ### 决策
 
-sources/ 使用 git submodule 管理第三方源码，skills/<category>/ 作为分类目录供 opencode 扫描。引入流程通过脚本（add_source.py → analyze.py → import.py）完成，用户通过报告确认列参与决策。
+sources/ 使用 git submodule 管理第三方源码，skills/<category>/ 作为分类目录供各客户端扫描。引入流程通过脚本（add_source.py → analyze.py → import.py）完成，用户通过报告确认列参与决策。
 
 ### 理由
 
 - git submodule 保留完整 git 历史，便于追踪变更来源和版本对比
-- opencode 只扫描 `skills/` 避免干扰和重复加载
+- 客户端只扫描 `skills/` 避免干扰和重复加载
 - 分类目录便于管理和查找
 - 脚本操作保证可追溯性，CSV 是唯一元数据源
 
