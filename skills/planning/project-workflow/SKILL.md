@@ -105,14 +105,16 @@ graph TD
 | 场景 | ID | 适用 | 流程 |
 |------|-----|------|------|
 | 项目初始化 | `project_init` | 新项目、仓库搭建 | brainstorming → project-structure → project-docs → writing-plans → [execute] → project-docs |
-| 功能开发 | `feature_dev` | 新增功能、模块 | brainstorming → project-docs → writing-plans → [execute] → requesting-code-review → finishing-a-development-branch |
+| 功能开发 | `feature_dev` | 新增功能、模块 | brainstorming → project-docs → writing-plans → using-git-worktrees → [execute] → requesting-code-review → finishing-a-development-branch |
 | 缺陷修复 | `bug_fix` | 修缺陷、解决问题 | brainstorming → diagnosing-bugs → project-docs → [execute] → verification-before-completion |
 | 文档更新 | `docs_update` | 设计变更、文档同步 | brainstorming → project-docs → [execute] → project-docs |
 | 代码重构 | `refactor` | 重构现有代码 | brainstorming → using-git-worktrees → [execute] → verification-before-completion → requesting-code-review → project-docs |
-| 技术研究 | `tech_research` | 技术选型、POC | brainstorming → [execute] → project-docs |
-| 计划拆票 | `plan_to_tickets` | 计划已定，要落地成票 | to-tickets → [execute] → verification-before-completion |
+| 技术研究 | `tech_research` | 技术选型、POC | brainstorming → using-git-worktrees → [execute] → project-docs |
+| 计划拆票 | `plan_to_tickets` | 计划已定，要落地成票 | to-tickets → using-git-worktrees → [execute] → verification-before-completion |
 
 拆票场景（`plan_to_tickets`）用于计划已经写好、需要变成可领取的任务时；`to-tickets` 需要外部任务系统或 `.scratch/` 目录，不具备就退回 `writing-plans` + `executing-plans`。
+
+**隔离工作区（`using-git-worktrees`）是执行前的统一前置**：凡是要写代码的场景（`feature_dev`、`refactor`、`tech_research`、`plan_to_tickets`）都先建 worktree，再进 `[execute]`。只有 `bug_fix`、`docs_update` 这类单点小改动可以在当前工作区直接做。
 
 ## 工作流定义
 
@@ -134,12 +136,13 @@ graph TD
 | 1 | brainstorming | 功能设计 |
 | 2 | project-docs | `docs/design/<feature>/README.md` |
 | 3 | writing-plans | `docs/plans/YYYY-MM-DD-feature-plan.md` |
-| 4 | [execute] | 代码实现 |
-| 5 | requesting-code-review | 审查报告 |
-| 6 | receiving-code-review | 反馈处理意见 |
-| 7 | finishing-a-development-branch | 分支合并 / PR |
+| 4 | using-git-worktrees | 隔离工作区（已通过基线测试） |
+| 5 | [execute] | 代码实现 |
+| 6 | requesting-code-review | 审查报告 |
+| 7 | receiving-code-review | 反馈处理意见 |
+| 8 | finishing-a-development-branch | 分支合并 / PR |
 
-第 6 阶段只在审查有意见时触发；没有意见直接进第 7 阶段。
+第 7 阶段只在审查有意见时触发；没有意见直接进第 8 阶段。第 4 阶段在 `writing-plans` 之后、`[execute]` 之前，确保计划已定再建隔离区。
 
 ### 缺陷修复（`bug_fix`）
 
@@ -184,16 +187,18 @@ graph TD
 | 阶段 | 技能 | 输出 |
 |-------|-------|--------|
 | 1 | brainstorming | 方案对比与建议 |
-| 2 | [execute] | 原型实现 |
-| 3 | project-docs | 研究报告（`docs/research/<topic>.md`） |
+| 2 | using-git-worktrees | 隔离工作区（原型不污染主干） |
+| 3 | [execute] | 原型实现 |
+| 4 | project-docs | 研究报告（`docs/research/<topic>.md`） |
 
 ### 计划拆票（`plan_to_tickets`）
 
 | 阶段 | 技能 | 输出 |
 |-------|-------|--------|
 | 1 | to-tickets | 带阻塞关系的票 |
-| 2 | [execute] | 按前沿顺序实现 |
-| 3 | verification-before-completion | 验证证据 |
+| 2 | using-git-worktrees | 隔离工作区 |
+| 3 | [execute] | 按前沿顺序实现 |
+| 4 | verification-before-completion | 验证证据 |
 
 ## 执行模式选择
 
@@ -222,7 +227,7 @@ graph TD
 | 拆票 | `to-tickets` | 计划转可领取任务 |
 | 执行 | `executing-plans` / `subagent-driven-development` | 代码执行 |
 | 并行 | `dispatching-parallel-agents` | 独立任务并行 |
-| 隔离 | `using-git-worktrees` | 独立工作区 |
+| 隔离 | `using-git-worktrees` | 独立工作区（执行前统一前置） |
 | 测试 | `test-driven-development` | 先写失败测试 |
 | 调试 | `diagnosing-bugs` / `systematic-debugging` | 根因分析 |
 | 审查 | `requesting-code-review` | 代码质量检查 |
@@ -246,7 +251,7 @@ docs/workflow/<feature-slug>.yaml
 
 ```yaml
 scenario: feature_dev
-current_stage: 3
+current_stage: 4
 stages:
   - name: brainstorming
     status: completed
@@ -254,8 +259,11 @@ stages:
   - name: project-docs
     status: completed
   - name: writing-plans
-    status: in_progress
+    status: completed
     output: docs/plans/2026-12-04-feature-plan.md
+  - name: using-git-worktrees
+    status: in_progress
+    output: .worktrees/<feature>
 ```
 
 - 阶段状态只取 `pending` / `in_progress` / `completed` / `skipped`
@@ -271,6 +279,10 @@ stages:
 ### 小步快跑
 
 用 `writing-plans` 拆任务：详细清单、清晰边界、可独立验证。每个任务应能在一个上下文窗口内完成。
+
+### 执行前先隔离
+
+要写代码就先建 worktree（`using-git-worktrees`）：目录优先级「已有目录 > CLAUDE.md 约定 > 问用户」，项目内目录必须 `git check-ignore` 确认被忽略，建完跑一遍基线测试确认干净。基线红着就开工，分不清新 bug 还是旧问题。
 
 ### 持续审查
 
@@ -298,6 +310,8 @@ stages:
 | 忽视测试 | 功能写完就算完成 | 先写失败测试 → 实现 → 回归 |
 | 并行硬凑 | 有共享状态还拆并行 | 串行，或先解耦再并行 |
 | 文档滞后 | 代码合了文档没动 | 收尾阶段强制 project-docs 复核 |
+| 不建 worktree 直接改 | 在主干上铺开多文件改动 | 执行前先隔离，基线测试通过再动手 |
+| worktree 目录没忽略 |  contents 被 git 跟踪，污染 status | 建之前 `git check-ignore`，没忽略先补 `.gitignore` 并提交 |
 
 ## 疑难解答
 
