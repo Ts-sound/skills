@@ -223,7 +223,7 @@ graph TD
 | 设计 | `brainstorming` | 用户参与的需求澄清 |
 | 拷问 | `grill-me` / `grill-with-docs` | 把模糊计划逼成明确决策（可选） |
 | 结构 | `project-structure` | 项目脚手架 |
-| 持续集成 | `project-ci-cd` | 项目初始化配 CI、验证阶段查流水线 |
+| 持续集成 | `project-ci-cd` | 按需：要配流水线或排查 CI 失败时 |
 | 文档 | `project-docs` | 设计文档创建与同步 |
 | 规划 | `writing-plans` | 实施计划 |
 | 拆票 | `to-tickets` | 计划转可领取任务 |
