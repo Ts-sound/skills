@@ -1,60 +1,70 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+description: "任何创造性工作之前都必须使用——创建功能、构建组件、新增能力或修改行为。在动手实现之前，先厘清用户意图、需求与设计。"
 ---
 
-# Brainstorming Ideas Into Designs
+# 把想法头脑风暴成设计
 
-## Overview
+## 概述
 
-Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
+通过自然的协作对话，把想法打磨成完整的设计与规格。
 
-Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design and get user approval.
+先理解当前项目上下文，然后一次只问一个问题来细化想法。一旦你搞清楚要建什么，就呈现设计并取得用户批准。
 
 <HARD-GATE>
-Do NOT invoke any implementation skill, write any code, scaffold any project, or take any implementation action until you have presented a design and the user has approved it. This applies to EVERY project regardless of perceived simplicity.
+在呈现设计并获得用户批准之前，禁止调用任何实现类 skill、编写任何代码、搭建任何项目脚手架，或采取任何实现动作。无论项目看起来多么简单，这条规则对每一个项目都适用。
 </HARD-GATE>
 
-## Anti-Pattern: "This Is Too Simple To Need A Design"
+## 反模式：「这个太简单了，不需要设计」
 
-Every project goes through this process. A todo list, a single-function utility, a config change — all of them. "Simple" projects are where unexamined assumptions cause the most wasted work. The design can be short (a few sentences for truly simple projects), but you MUST present it and get approval.
+每个项目都要走这套流程。一个 todo list、一个单函数工具、一次配置修改——全都一样。恰恰是「简单」的项目，未经审视的假设最容易造成返工。设计可以很短（真正简单的项目几句话即可），但你必须呈现它并获得批准。
 
-## Checklist
+## 检查清单
 
-You MUST create a task for each of these items and complete them in order:
+你必须为以下每一项创建任务，并按顺序完成：
 
-1. **Explore project context** — check files, docs, recent commits
-2. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
-   - **SKIP if:** Requirements doc already has detailed tables/formulas/rules → go directly to Step 3
-3. **Propose 2-3 approaches** — with trade-offs and your recommendation
-    - **For cross-platform features:** Check official docs for ALL platforms, search for complete solutions, test minimal examples before proposing
-    - **Minimal approach first:** What's the simplest working solution? Add complexity only if minimal fails
-    - **For CI/CD features:** Use `project-ci-cd` skill to assess needs and check permissions
-4. **Present design** — in sections scaled to their complexity, get user approval after each section
-   - **Include:** Terminology table, format specifications, validation rules
-5. **Confirm terminology and formats** — verify consistency before proceeding
-6. **Technology migration validation** — if replacing a core technology, trace ALL usage points
-7. **Implementation feasibility check (NEW)** — demonstrate critical logic with pseudo-code before finalizing design
-8. **Write design doc** — save to `docs/design/README.md` with project type info and mermaid diagrams
-9. **Transition to implementation** — invoke writing-plans skill to create implementation plan
+1. **探索项目上下文** — 查看文件、文档、最近的提交
+2. **提出澄清问题** — 一次一个，弄清目的 / 约束 / 成功标准
+   - **可跳过条件：** 需求文档已包含详细的表格 / 公式 / 规则 → 直接进入第 3 步
+3. **提出 2-3 个方案** — 附权衡对比与你的推荐
+   - **跨平台功能：** 查阅所有目标平台的官方文档，搜索完整解决方案，在提案前先跑通最小示例
+   - **最小方案优先：** 什么是最简单可用的方案？只有最小方案失败时才增加复杂度
+   - **CI/CD 功能：** 使用 `project-ci-cd` skill 评估需求并检查权限
+4. **分节呈现设计** — 每节篇幅与其复杂度相称，逐节获得用户批准
+   - **需包含：** 术语表、格式规范、校验规则
+5. **确认术语与格式** — 在继续之前核实一致性
+6. **技术迁移验证** — 若替换核心技术，追踪所有使用点
+7. **实现可行性检查** — 在定稿前用伪代码演示关键逻辑
+8. **边界情况检查** — 列出使用场景、参数边界与错误处理
+9. **撰写设计及分析文档** — 调用 project-docs skill
+10. **转入实现** — 调用 writing-plans skill 创建实现计划
 
-## Process Flow
+## 核心原则
+
+- 一次一个问题 — 不要用多个问题淹没用户
+- 优先选择题 — 能选择时比开放题更好答
+- 坚决执行 YAGNI — 从所有设计中删掉不必要的功能
+- 探索备选方案 — 定案前始终提出 2-3 个方案
+- 增量验证 — 呈现设计，获批后再继续
+- 保持灵活 — 有不明白的地方就回头澄清
+
+## 流程图
 
 ```mermaid
 graph TD
-    A["Explore project context"] --> B["Ask clarifying questions"];
-    B --> C["Propose 2-3 approaches"];
-    C --> D["Present design sections"];
-    D --> E{"User approves design?"};
-    E -->|no, revise| D;
-    E -->|yes| F["Confirm terminology and formats"];
-    F --> G{"Replacing core technology?"};
-    G -->|yes| H["Trace migration points"];
-    G -->|no| I["Implementation feasibility check"];
+    A["探索项目上下文"] --> B["提出澄清问题"];
+    B --> C["提出 2-3 个方案"];
+    C --> D["分节呈现设计"];
+    D --> E{"用户批准设计？"};
+    E -->|否，修订| D;
+    E -->|是| F["确认术语与格式"];
+    F --> G{"是否替换核心技术？"};
+    G -->|是| H["追踪迁移点"];
+    G -->|否| I["实现可行性检查"];
     H --> I;
-    I --> J["Boundary case check"];
-    J --> K["Write design doc"];
-    K --> L["Invoke writing-plans skill"];
+    I --> J["边界情况检查"];
+    J --> K["撰写设计文档"];
+    K --> L["调用 writing-plans skill"];
 
     classDef endnode fill:#f9f;
     classDef decision fill:#ddf;
@@ -63,155 +73,3 @@ graph TD
     class L endnode;
     class E,G decision;
     class A,B,C,D,F,H,I,J,K process;
-```
-
-**The terminal state is invoking writing-plans.** Do NOT invoke frontend-design, mcp-builder, or any other implementation skill. The ONLY skill you invoke after brainstorming is writing-plans.
-
-## The Process
-
-**Understanding the idea:**
-- Check out the current project state first (files, docs, recent commits)
-- Ask questions one at a time to refine the idea
-- Prefer multiple choice questions when possible, but open-ended is fine too
-- Only one question per message - if a topic needs more exploration, break it into multiple questions
-- Focus on understanding: purpose, constraints, success criteria
-
-**Exploring approaches:**
-- Propose 2-3 different approaches with trade-offs
-- Present options conversationally with your recommendation and reasoning
-- Lead with your recommended option and explain why
-- **For cross-platform features:**
-  - Check official docs for ALL target platforms
-  - Search for "complete solution" examples (not partial)
-  - Test minimal working example BEFORE proposing
-  - Confirm all required parameters are known
-- **Minimal approach first:**
-  - What's the SIMPLEST working solution?
-  - Test it: Does minimal command/code work?
-  - Add complexity ONLY if minimal fails
-  - Document why additional complexity is needed
-- **For CI/CD features:**
-  - Use `project-ci-cd` skill for assessment
-  - Check permissions requirements
-  - Consider platform-specific configurations
-
-**Presenting the design:**
-- Once you believe you understand what you're building, present the design
-- Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
-- Ask after each section whether it looks right so far
-- Cover: architecture, components, data flow, error handling, testing
-- Be ready to go back and clarify if something doesn't make sense
-
-**Confirming terminology (Step 5):**
-After design approval, verify:
-- Enum values match UI labels
-- Number formats consistent (decimal 0.2 vs percentage 20%)
-- Validation ranges match data formats (0-1 vs 0-100)
-- Naming conventions (snake_case for config, etc.)
-
-**Technology migration validation (Step 6):**
-This step is triggered when the design replaces a core technology — i.e., any runtime, database, framework, or language that appears in 3+ files or has a public API. Library upgrades or minor dependency swaps do NOT trigger this step.
-
-When triggered, you MUST:
-1. Search for ALL files that reference the old technology (use grep)
-2. List every file that needs to be updated in the design doc
-3. Add a "Migration Checklist" section to the design doc
-4. Verify each file will be handled in the implementation plan
-
-Example:
-```markdown
-## Migration: Lua → Python
-
-### Files to Update
-- src/executor/lua_bridge.lua → src/executor/python_runner.py
-- src/script/validator.py (lua_script → python_script)
-- docs/design/executor/README.md (API examples)
-
-### Migration Checklist
-- [ ] Update all references in code
-- [ ] Update all references in docs
-- [ ] Update all references in examples
-- [ ] Verify with grep: no "lua_" remaining
-```
-
-State: "This involves a technology migration. I am verifying all files that need updating."
-
-### Step 7: Implementation Feasibility Check (NEW)
-
-**After design approval, before writing design doc:**
-
-For critical logic paths (state machines, first-time vs recurring, complex data flow):
-1. Write pseudo-code demonstrating the key logic
-2. Identify edge cases in the flow
-3. Verify with user: "Does this logic match your expectation?"
-
-**Example pseudo-code:**
-```
-# color mode: fixed position after first detection
-if is_first_detection:
-    save_position(target_region)
-    extract_color_from_position()
-else:
-    # Use saved position, don't re-locate
-    extract_color_from_saved_position()
-```
-
-This catches design gaps early (like "first vs subsequent" logic we missed).
-
-### Step 8: Boundary Case Check (NEW - 2026-05)
-
-**Trigger:** Only for significant changes (new features, API modifications, data model changes). Skip for trivial changes (typos, config tweaks, single-line fixes).
-
-**After implementation feasibility check, before writing design doc:**
-
-For any new feature or significant change:
-1. List at least **5 usage scenarios** the feature must handle
-2. Define key parameters: default values, valid ranges, edge boundaries
-3. Identify error conditions and how they should be handled
-4. Present to user: "Are there other edge cases we should consider?"
-
-**Checklist template:**
-```
-## Boundary Cases
-
-### Usage Scenarios (min 5)
-1. [Scenario 1]
-2. [Scenario 2]
-3. [Scenario 3]
-4. [Scenario 4]
-5. [Scenario 5]
-
-### Key Parameters
-- param_name: default=X, range=[min,max], edge_cases=[...]
-
-### Error Handling
-- error_condition → expected_behavior
-```
-
-**Why:** Recent analysis shows 70%+ fix commits were due to incomplete initial implementation. Adding boundary checks reduces iteration cycles. Pairs with writing-plans skill's Testing Scenarios and Boundary Conditions fields.
-
-## After the Design
-
-**Documentation:**
-1. Write the validated design to `docs/design/README.md`
-2. Include project type information (type, platform, language/runtime, build method, CI/CD status)
-3. Use mermaid diagrams for architecture visualization
-4. **REQUIRED: Include terminology section:**
-   - Enum values → UI labels → Documentation terms
-   - Number formats (decimal/percentage) with examples
-   - Validation ranges for all numeric inputs
-   - Naming conventions for config/UI/code
-5. Commit the design document to git
-
-**Implementation:**
-- Invoke the writing-plans skill to create a detailed implementation plan
-- Do NOT invoke any other skill. writing-plans is the next step.
-
-## Key Principles
-
-- **One question at a time** - Don't overwhelm with multiple questions
-- **Multiple choice preferred** - Easier to answer than open-ended when possible
-- **YAGNI ruthlessly** - Remove unnecessary features from all designs
-- **Explore alternatives** - Always propose 2-3 approaches before settling
-- **Incremental validation** - Present design, get approval before moving on
-- **Be flexible** - Go back and clarify when something doesn't make sense

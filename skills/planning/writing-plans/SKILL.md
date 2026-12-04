@@ -1,265 +1,265 @@
 ---
 name: writing-plans
-description: Use when you have a spec or requirements for a multi-step task, before touching code
+description: 当你有多步骤任务的规格说明或需求，并准备在改动代码之前使用
 ---
 
-# Writing Plans
+# 编写计划
 
-## Overview
+## 概述
 
-Write comprehensive implementation plans assuming the engineer has zero context for our codebase and questionable taste. Document everything they need to know: which files to touch for each task, code, testing, docs they might need to check, how to test it. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+编写全面的实施计划，假设工程师对我们的代码库毫无背景知识，且品味存疑。记录他们需要知道的一切：每个任务要改动哪些文件、代码、测试、可能需要查阅的文档，以及如何测试。将完整计划拆成细粒度任务交给他们。遵循 DRY、YAGNI、TDD，并频繁提交。
 
-Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
+假设他们是熟练的开发者，但几乎不了解我们的工具链或问题领域。假设他们不太懂良好的测试设计。
 
-**Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
+**开始时声明：**“我正在使用 writing-plans 技能来创建实施计划。”
 
-**Context:** This should be run in a dedicated worktree (created by brainstorming skill).
+**上下文：** 此流程应在专用工作树中运行（由 brainstorming 技能创建）。
 
-**Save plans to:** `docs/plans/YYYY-MM-DD-<feature-name>.md`
+**保存计划到：** `docs/plans/YYYY-MM-DD-<feature-name>.md`
 
-## Bite-Sized Task Granularity
+## 细粒度任务划分
 
-**Each task covers one logical unit (10-30 minutes):**
-- Describe what to build, not how to build it
-- Include acceptance criteria and file list
-- Subagent implements from design doc, not plan
+**每个任务覆盖一个逻辑单元（10-30 分钟）：**
+- 描述要构建什么，而不是如何构建
+- 包含验收标准和文件清单
+- 子代理依据设计文档而非计划进行实现
 
-**For bug fixes - finer granularity (REQUIRED):**
-- Each distinct bug = ONE独立任务
-- Task description MUST include "验证方式"
-- Task title format: `[Bug] <short description>`
+**对于缺陷修复——更细粒度（必需）：**
+- 每个不同缺陷 = 一个独立任务
+- 任务描述必须包含“验证方式”
+- 任务标题格式：`[Bug] <简短描述>`
 
-**Good bug fix task:**
+**良好的缺陷修复任务示例：**
 ```
-### Task 3: [Bug] Fix color mode initial state not being set
+### 任务 3：[Bug] 修复颜色模式初始状态未设置
 
-**Files:**
-- Modify: `src/icon_monitor.py`
+**文件：**
+- 修改：`src/icon_monitor.py`
 
-**Acceptance Criteria:**
+**验收标准：**
 - [ ] color 模式首次检测时正确设置 is_initialized = True
 - [ ] 后续调用不重新定位，直接提取颜色
-- [ ] 验证方式: 手动测试，查看日志确认首次 vs 后续行为
+- [ ] 验证方式：手动测试，查看日志确认首次与后续行为
 
-**Reference:** Issue #123, design doc section 4.2
+**参考：** Issue #123，设计文档第 4.2 节
 ```
 
-**Good feature task:**
+**良好的功能任务示例：**
 ```
-### Task 1: Add Role enum for new identity types
+### 任务 1：为新的身份类型添加 Role 枚举
 
-Files: src/models/role.py, tests/models/test_role.py
+文件：src/models/role.py、tests/models/test_role.py
 
-Acceptance:
-- New roles added to enum
-- Backward compatible with existing roles
-- Tests pass
+验收：
+- 向枚举添加新角色
+- 与现有角色向后兼容
+- 测试通过
 
-Implementation: Follow design doc section 3.1
+实现：遵循设计文档第 3.1 节
 ```
 
-**Avoid:**
-- Complete code examples in plan
-- Overly detailed steps (2-5 minutes is too granular)
-- Spec overly restrictive ("only modify these files")
+**避免：**
+- 计划中包含完整代码示例
+- 步骤过于详细（2-5 分钟过于细碎）
+- 规格说明限制过严（“只修改这些文件”）
 
-## Plan Document Header
+## 计划文档头部
 
-**Every plan MUST start with this header:**
+**每份计划必须以以下头部开始：**
 
 ```markdown
-# [Feature Name] Implementation Plan
+# [功能名称] 实施计划
 
-> **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
+> **For Claude：必需子技能：** 使用 executing-plans 逐任务实施此计划。
 
-**Goal:** [One sentence describing what this builds]
+**目标：** [用一句话描述要构建的内容]
 
-**Architecture:** [2-3 sentences about approach]
+**架构：** [用 2-3 句话说明方法]
 
-**Tech Stack:** [Key technologies/libraries]
+**技术栈：** [关键技术/库]
 
-**Testing Scenarios:** [List at least 3 test scenarios this feature must handle - from brainstorming boundary case check]
+**测试场景：** [列出此功能必须处理的至少 3 个测试场景——来自 brainstorming 边界用例检查]
 
-**Boundary Conditions:** [List edge cases, invalid inputs, error conditions to handle]
+**边界条件：** [列出需要处理的边界情况、无效输入、错误条件]
 
 ---
 ```
 
-**Why (NEW - 2026-05):** Recent analysis showed 70%+ fix commits due to incomplete initial implementation. Adding Testing Scenarios and Boundary Conditions reduces iteration cycles. Pairs with brainstorming skill's Boundary Case Check step.
+**原因（新增——2026-05）：** 近期分析显示，70% 以上的修复提交源于初始实现不完整。加入测试场景和边界条件可减少迭代周期。与 brainstorming 技能的边界用例检查步骤配合使用。
 
-## Task Structure
+## 任务结构
 
-**Simplified format - focus on what, not how:**
-
-````markdown
-### Task N: [Feature/Component Name]
-
-**Files:**
-- Create: `exact/path/to/file.py`
-- Modify: `exact/path/to/existing.py`
-- Test: `tests/exact/path/to/test.py`
-
-**Acceptance Criteria:**
-- [ ] Feature works as described in design doc
-- [ ] Tests pass (TDD approach)
-- [ ] Follows architecture constraints
-
-**Verification:** [How to verify this works - manual test steps, expected output, etc.]
-
-**Reference:** Design doc section X.Y
-
-**Implementation Notes:**
-- Key constraint or gotcha (1-2 lines max)
-- Reference existing patterns to follow
-````
-
-**For bug fix tasks:**
-````markdown
-### Task N: [Bug] <short description>
-
-**Files:**
-- Modify: `exact/path/to/file.py`
-
-**Root Cause:** [What caused this bug - from systematic-debugging analysis]
-
-> **Prerequisite:** Complete systematic-debugging Phase 1 (root cause analysis)
-
-**Acceptance Criteria:**
-- [ ] Bug is fixed (describe expected behavior after fix)
-- [ ] No regressions in related functionality
-
-**Verification:** [How to verify the bug is fixed - manual test steps, expected output]
-
-**Reference:** Issue #123, related commit
-````
-
-**Platform-Specific Considerations (for cross-platform features):**
+**简化格式——聚焦做什么，而非怎么做：**
 
 ````markdown
-### Platform Considerations
+### 任务 N：[功能/组件名称]
 
-**Windows:**
-- Requirement: [e.g., Hide console window]
-- Parameters: [e.g., STARTUPINFO + CREATE_NO_WINDOW]
-- Test: [e.g., Run exe with -w flag, check for console]
+**文件：**
+- 创建：`exact/path/to/file.py`
+- 修改：`exact/path/to/existing.py`
+- 测试：`tests/exact/path/to/test.py`
 
-**Linux:**
-- Requirement: [e.g., No special handling]
-- Test: [e.g., Run in terminal, no unexpected behavior]
+**验收标准：**
+- [ ] 功能按设计文档所述正常工作
+- [ ] 测试通过（采用 TDD 方法）
+- [ ] 遵循架构约束
 
-**Cross-platform code location:** [e.g., src/utils/cross_platform.py]
+**验证方式：** [如何验证其正常工作——手动测试步骤、预期输出等]
+
+**参考：** 设计文档第 X.Y 节
+
+**实现说明：**
+- 关键约束或易错点（最多 1-2 行）
+- 参考应遵循的现有模式
 ````
 
-**Task Groups for Related Work:**
+**对于缺陷修复任务：**
+````markdown
+### 任务 N：[Bug] <简短描述>
+
+**文件：**
+- 修改：`exact/path/to/file.py`
+
+**根本原因：** [导致此缺陷的原因——来自 systematic-debugging 分析]
+
+> **前置条件：** 完成 systematic-debugging 第 1 阶段（根本原因分析）
+
+**验收标准：**
+- [ ] 缺陷已修复（描述修复后的预期行为）
+- [ ] 相关功能无回归
+
+**验证方式：** [如何验证缺陷已修复——手动测试步骤、预期输出]
+
+**参考：** Issue #123、相关提交
+````
+
+**平台特定注意事项（针对跨平台功能）：**
 
 ````markdown
-### Task Group 1: [Layer Name]
+### 平台注意事项
 
-**Tasks:** 1-4
-**Goal:** Complete layer X with all dependencies
-**Acceptance:** Layer tests pass, backward compatible
-**Merge Recommendation:** Combine into single subagent (same file(s))
-**Parallel Safe:** No (modifies shared file)
+**Windows：**
+- 要求：[例如，隐藏控制台窗口]
+- 参数：[例如，STARTUPINFO + CREATE_NO_WINDOW]
+- 测试：[例如，使用 -w 标志运行 exe，检查控制台]
 
-**Task 1:** ...
-**Task 2:** ...
-**Task 3:** ...
-**Task 4:** ...
+**Linux：**
+- 要求：[例如，无需特殊处理]
+- 测试：[例如，在终端中运行，无异常行为]
+
+**跨平台代码位置：** [例如，src/utils/cross_platform.py]
 ````
 
-## Task Dependency Analysis (REQUIRED)
+**相关工作的任务组：**
 
-**Before listing tasks, analyze dependencies:**
+````markdown
+### 任务组 1：[层名称]
 
-| Pattern | Merge? | Parallel? | Reason |
+**任务：** 1-4
+**目标：** 完成层 X 及其所有依赖
+**验收：** 层测试通过，向后兼容
+**合并建议：** 合并为单个子代理（相同文件）
+**可并行：** 否（修改共享文件）
+
+**任务 1：** ...
+**任务 2：** ...
+**任务 3：** ...
+**任务 4：** ...
+````
+
+## 任务依赖分析（必需）
+
+**列出任务前，分析依赖关系：**
+
+| 模式 | 合并？ | 并行？ | 原因 |
 |---------|--------|-----------|--------|
-| Same file, sequential | ✅ Yes | ❌ No | Avoid context switch overhead |
-| Same module, different files | ✅ Yes | ❌ No | Related changes, single commit |
-| Different modules, no shared state | ❌ No | ✅ Yes | Independent, can run concurrently |
-| Different modules, shared interface | ❌ No | ❌ No | Interface must stabilize first |
+| 相同文件，顺序执行 | ✅ 是 | ❌ 否 | 避免上下文切换开销 |
+| 相同模块，不同文件 | ✅ 是 | ❌ 否 | 相关变更，单次提交 |
+| 不同模块，无共享状态 | ❌ 否 | ✅ 是 | 相互独立，可并发运行 |
+| 不同模块，共享接口 | ❌ 否 | ❌ 否 | 接口必须先稳定 |
 
-**Add to plan:**
+**添加到计划：**
 
 ```markdown
-## Execution Strategy
+## 执行策略
 
-**Merge Groups:**
-- Task 1-3 → Single subagent (same file: `src/parser.py`)
-- Task 4-6 → Single subagent (same file: `src/engine.py`)
+**合并组：**
+- 任务 1-3 → 单个子代理（相同文件：`src/parser.py`）
+- 任务 4-6 → 单个子代理（相同文件：`src/engine.py`）
 
-**Parallel Groups:**
-- Group 1 (Tasks 1-3) + Group 2 (Tasks 4-6) → Can run concurrently
+**并行组：**
+- 组 1（任务 1-3）+ 组 2（任务 4-6）→ 可并发运行
 
-**Sequential Dependencies:**
-- Task 7 depends on Tasks 1-3 (uses parser)
-- Task 9 depends on Task 7 (integration)
+**顺序依赖：**
+- 任务 7 依赖任务 1-3（使用解析器）
+- 任务 9 依赖任务 7（集成）
 ```
 
-## Remember
-- Exact file paths always
-- **Keep tasks concise** - describe goal, not implementation
-- Reference design doc for implementation details
-- Reference relevant skills with @ syntax
-- DRY, YAGNI, TDD, frequent commits
-- **Core changes in specified files** - related changes allowed in related files
-- **Group related tasks** for batch execution
+## 记住
+- 始终使用准确文件路径
+- **保持任务简洁**——描述目标，而非实现
+- 实现细节参考设计文档
+- 使用 @ 语法引用相关技能
+- 遵循 DRY、YAGNI、TDD，并频繁提交
+- **核心变更在指定文件中**——允许在相关文件中进行相关变更
+- **将相关任务分组**以便批量执行
 
-## Execution Handoff
+## 执行交接
 
-After saving the plan, offer execution choice based on task dependencies:
+保存计划后，根据任务依赖关系提供执行选择：
 
-**If tasks have merge/parallel opportunities:**
+**如果任务存在合并/并行机会：**
 
-**"Plan complete and saved to `docs/plans/<filename>.md`. Execution analysis:**
+**“计划已完成并保存到 `docs/plans/<filename>.md`。执行分析：**
 
-**Merge opportunities:** Tasks 1-3 (same file), Tasks 4-6 (same file)
-**Parallel opportunities:** Group 1 + Group 2 (independent)
+**合并机会：** 任务 1-3（相同文件），任务 4-6（相同文件）
+**并行机会：** 组 1 + 组 2（相互独立）
 
-**Execution options:**
+**执行选项：**
 
-**1. Subagent-Driven (this session)** - Sequential per merged group, spec + quality review
-**2. Parallel Agents (this session)** - Independent groups run concurrently via dispatching-parallel-agents
-**3. Parallel Session (separate)** - Open new session with executing-plans, batch execution
+**1. 子代理驱动（本会话）**——按合并组顺序执行，规格 + 质量审查
+**2. 并行代理（本会话）**——独立组通过 dispatching-parallel-agents 并发运行
+**3. 并行会话（独立）**——使用 executing-plans 打开新会话，分批执行
 
-**Which approach?"**
+**选择哪种方式？”**
 
-**If tasks are all tightly coupled:**
+**如果所有任务紧密耦合：**
 
-**"Plan complete. All tasks tightly coupled. Two options:**
+**“计划已完成。所有任务紧密耦合。两个选项：**
 
-**1. Subagent-Driven (this session)** - Sequential execution with reviews
-**2. Parallel Session (separate)** - New session with executing-plans
+**1. 子代理驱动（本会话）**——顺序执行并审查
+**2. 并行会话（独立）**——使用 executing-plans 打开新会话
 
-**Which approach?"**
+**选择哪种方式？”**
 
-**If Subagent-Driven chosen:**
-- **REQUIRED SUB-SKILL:** Use superpowers:subagent-driven-development
-- Stay in this session
-- Fresh subagent per task + code review
+**如果选择子代理驱动：**
+- **必需子技能：** 使用 superpowers:subagent-driven-development
+- 留在本会话
+- 每个任务使用新的子代理 + 代码审查
 
-**If Parallel Session chosen:**
-- Guide them to open new session in worktree
-- **REQUIRED SUB-SKILL:** New session uses superpowers:executing-plans
+**如果选择并行会话：**
+- 引导他们在工作树中打开新会话
+- **必需子技能：** 新会话使用 superpowers:executing-plans
 
-## Post-Execution Checklist
+## 执行后检查清单
 
-After execution completes, verify:
+执行完成后，验证：
 
-### For Feature Development
-- [ ] Code matches design document
-- [ ] Design document updated if implementation differs
-- [ ] README.md updated with new features/config
-- [ ] All tests pass
-- [ ] Code review completed
+### 功能开发
+- [ ] 代码与设计文档一致
+- [ ] 如果实现与设计不同，设计文档已更新
+- [ ] README.md 已更新新功能/配置
+- [ ] 所有测试通过
+- [ ] 代码审查已完成
 
-### For Refactoring
-- [ ] All tests pass after refactoring
-- [ ] Performance benchmarks (if applicable)
-- [ ] Design document updated with new structure
-- [ ] Module documentation updated
+### 重构
+- [ ] 重构后所有测试通过
+- [ ] 性能基准测试（如适用）
+- [ ] 设计文档已更新新结构
+- [ ] 模块文档已更新
 
-### For Technical Research
-- [ ] Research report created (`docs/research/<topic>.md`)
-- [ ] POC code tested and documented
-- [ ] Recommendation clearly stated
-- [ ] Implementation plan if recommendation accepted
+### 技术研究
+- [ ] 创建研究报告（`docs/research/<topic>.md`）
+- [ ] POC 代码已测试并记录
+- [ ] 明确陈述建议
+- [ ] 如果建议被接受，提供实施计划

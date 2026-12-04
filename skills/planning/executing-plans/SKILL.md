@@ -1,84 +1,84 @@
 ---
 name: executing-plans
-description: Use when you have a written implementation plan to execute in a separate session with review checkpoints
+description: 当你有一份书面实施计划，需要在独立会话中执行并设置审查检查点时使用
 ---
 
-# Executing Plans
+# 执行计划
 
-## Overview
+## 概述
 
-Load plan, review critically, execute tasks in batches, report for review between batches.
+加载计划，进行批判性审查，分批执行任务，并在批次之间报告以供审查。
 
-**Core principle:** Batch execution with checkpoints for architect review.
+**核心原则：** 分批执行，并设置检查点供架构师审查。
 
-**Announce at start:** "I'm using the executing-plans skill to implement this plan."
+**开始时声明：**“我正在使用 executing-plans 技能来实施此计划。”
 
-## The Process
+## 流程
 
-### Step 1: Load and Review Plan
-1. Read plan file
-2. Review critically - identify any questions or concerns about the plan
-3. If concerns: Raise them with your human partner before starting
-4. If no concerns: Create TodoWrite and proceed
+### 第 1 步：加载并审查计划
+1. 阅读计划文件
+2. 进行批判性审查——找出对计划的任何疑问或顾虑
+3. 如有顾虑：开始前向人类合作者提出
+4. 如无顾虑：创建 TodoWrite 并继续
 
-### Step 2: Execute Batch
-**Default: First 3 tasks**
+### 第 2 步：执行批次
+**默认：前 3 个任务**
 
-For each task:
-1. Mark as in_progress
-2. Follow each step exactly (plan has bite-sized steps)
-3. Run verifications as specified
-4. Mark as completed
+对每个任务：
+1. 标记为进行中
+2. 严格遵循每个步骤（计划包含细粒度步骤）
+3. 按指定要求运行验证
+4. 标记为已完成
 
-### Step 3: Report
-When batch complete:
-- Show what was implemented
-- Show verification output
-- Say: "Ready for feedback."
+### 第 3 步：报告
+批次完成后：
+- 说明已实现的内容
+- 展示验证输出
+- 说：“准备接收反馈。”
 
-### Step 4: Continue
-Based on feedback:
-- Apply changes if needed
-- Execute next batch
-- Repeat until complete
+### 第 4 步：继续
+根据反馈：
+- 如需要，应用变更
+- 执行下一批次
+- 重复直到完成
 
-### Step 5: Complete Development
+### 第 5 步：完成开发
 
-After all tasks complete and verified:
-- Announce: "I'm using the finishing-a-development-branch skill to complete this work."
-- **REQUIRED SUB-SKILL:** Use superpowers:finishing-a-development-branch
-- Follow that skill to verify tests, present options, execute choice
+所有任务完成并验证后：
+- 声明：“我正在使用 finishing-a-development-branch 技能来完成这项工作。”
+- **必需子技能：** 使用 finishing-a-development-branch
+- 遵循该技能验证测试、提供选项、执行选择
 
-## When to Stop and Ask for Help
+## 何时停止并寻求帮助
 
-**STOP executing immediately when:**
-- Hit a blocker mid-batch (missing dependency, test fails, instruction unclear)
-- Plan has critical gaps preventing starting
-- You don't understand an instruction
-- Verification fails repeatedly
+**遇到以下情况时立即停止执行：**
+- 批次中途遇到阻塞（缺少依赖、测试失败、指令不清）
+- 计划存在关键缺口，导致无法开始
+- 不理解某条指令
+- 验证反复失败
 
-**Ask for clarification rather than guessing.**
+**应请求澄清，而不是猜测。**
 
-## When to Revisit Earlier Steps
+## 何时返回前面的步骤
 
-**Return to Review (Step 1) when:**
-- Partner updates the plan based on your feedback
-- Fundamental approach needs rethinking
+**遇到以下情况时返回审查（第 1 步）：**
+- 合作者根据你的反馈更新了计划
+- 基本方案需要重新考虑
 
-**Don't force through blockers** - stop and ask.
+**不要强行绕过阻塞**——停下来询问。
 
-## Remember
-- Review plan critically first
-- Follow plan steps exactly
-- Don't skip verifications
-- Reference skills when plan says to
-- Between batches: just report and wait
-- Stop when blocked, don't guess
-- Never start implementation on main/master branch without explicit user consent
+## 记住
+- 先批判性审查计划
+- 严格遵循计划步骤
+- 不要跳过验证
+- 计划要求时引用相应技能
+- 批次之间：仅报告并等待
+- 遇到阻塞就停止，不要猜测
+- 未经用户明确同意，绝不在 main/master 分支上开始实施
 
-## Integration
+## 集成
 
-**Required workflow skills:**
-- **superpowers:using-git-worktrees** - REQUIRED: Set up isolated workspace before starting
-- **superpowers:writing-plans** - Creates the plan this skill executes
-- **superpowers:finishing-a-development-branch** - Complete development after all tasks
+**必需的工作流技能：**
+- **using-git-worktrees** - 必需：开始前设置隔离工作区
+- **writing-plans** - 创建此技能所执行的计划
+- **finishing-a-development-branch** - 所有任务完成后完成开发

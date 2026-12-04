@@ -1,288 +1,280 @@
 ---
 name: project-workflow
-description: "Manage overall project workflow and orchestrate skill execution. Use for complex features, multi-file changes, or when user explicitly mentions workflow. For simple bugs and minor changes, use quick-fix mode instead."
+description: "管理整体项目工作流并编排技能执行。用于复杂功能、多文件变更、跨阶段协作，或用户明确提及工作流时。对于简单缺陷和细微变更，请改用 quick-fix 模式。"
 ---
 
-# Project Workflow Management
+# 项目工作流管理
 
-## Overview
+## 概述
 
-Project workflow orchestrates skill execution across stages, providing structured tracking and progress reporting.
+项目工作流跨阶段编排技能执行，提供结构化跟踪和进度报告。
 
-### Workflow Scenarios
+**三阶段骨架：**
 
-| Scenario | Flow |
-|----------|------|
-| `project_init` | 1. brainstorming → 2. project-structure → 3. project-docs → 4. writing-plans → 5. [execute] → 6. project-docs |
-| `feature_dev` | 1. brainstorming → 2. project-docs → 3. writing-plans → 4. [execute] → 5. requesting-code-review → 6. finishing-a-development-branch |
-| `bug_fix` | 1. brainstorming → 2. project-docs → 3. systematic-debugging → 4. [execute] → 5. verification-before-completion |
-| `docs_update` | 1. brainstorming → 2. project-docs → 3. [execute] |
-| `refactor` | 1. analyze existing code → 2. project_init → 3. feature_dev |
-| `tech_research` | 1. brainstorming → 2. [execute] → 3. project-docs |
+| 阶段 | 内容 | 用户参与 |
+|------|------|----------|
+| 第一阶段 | `brainstorming` | ✅ 参与点，设计需获批 |
+| 中间阶段 | 规划 → 执行 → 审查 | 自动执行 |
+| 最终阶段 | 文档对齐 + 收尾 | 报告结果 |
 
-**Workflow principles:**
-- **First stage:** `brainstorming` — User participation point
-- **Middle stages:** Automated execution
-- **Final stage:** `project-docs` — Code-doc alignment check
+**`[execute]`** = 在 `executing-plans` 或 `subagent-driven-development` 之间选择（见「执行模式选择」）。
 
-**`[execute]`** = Choose between `executing-plans` or `subagent-driven-development` (see below)
+## 何时使用
 
-### Parallel Development
+### ✅ 走工作流
 
-Use `dispatching-parallel-agents` for multiple independent tasks:
+- **复杂功能**，需要设计、规划和审查
+- **多文件重构**，影响架构
+- **重大缺陷**，需要根因分析
+- **跨阶段协作**，需要跟踪进度
+- **用户明确要求**工作流管理
 
-| Use Case | Condition |
-|----------|-----------|
-| Multiple modules | Different subsystems |
-| Multiple bugs | Different root causes, no shared state |
-| Multiple features | No dependencies |
+### ❌ 跳过工作流（用 quick-fix）
 
-**Requirements:** No shared state, no sequential dependencies, each task independent.
+- 拼写错误、文档小修
+- 单行变更（配置更新、import 修复）
+- 细微重构（重命名、移动文件）
+- 根因明显的单文件缺陷
 
-### Execution Mode Selection
+### 复杂度评估
 
-| Mode | Skill | Session | Review | Best For |
-|------|-------|---------|--------|----------|
-| Parallel | `executing-plans` | New worktree | After all tasks | Major features, long work |
-| Same | `subagent-driven-development` | Current | After each task | Independent tasks, quick fixes |
+| 复杂度 | 信号词 | 方法 |
+|--------|--------|------|
+| **低** | 「拼写错误」「重命名」「简单」「细微」 | Quick-fix |
+| **中** | 标准功能 / 缺陷修复 | 用户选择 |
+| **高** | 「架构」「重构」「迁移」「异步」 | 完整工作流 |
 
-**Decision:**
-- Tasks independent + stay current session → `subagent-driven-development`
-- Tasks need isolation + context switch → `executing-plans`
+拿不准时按「中」处理，先问用户要不要走完整流程。
 
-## Core Philosophy: From Conversation to Orchestration
+## 场景总览
 
-Traditional AI programming mindset:
-```
-I ask → AI answers → I ask again → AI answers again
-```
+| 场景 | ID | 适用 | 流程 |
+|------|-----|------|------|
+| 项目初始化 | `project_init` | 新项目、仓库搭建 | brainstorming → project-structure → project-docs → writing-plans → [execute] → project-docs |
+| 功能开发 | `feature_dev` | 新增功能、模块 | brainstorming → project-docs → writing-plans → [execute] → requesting-code-review → finishing-a-development-branch |
+| 缺陷修复 | `bug_fix` | 修缺陷、解决问题 | brainstorming → diagnosing-bugs → project-docs → [execute] → verification-before-completion |
+| 文档更新 | `docs_update` | 设计变更、文档同步 | brainstorming → project-docs → [execute] → project-docs |
+| 代码重构 | `refactor` | 重构现有代码 | brainstorming → using-git-worktrees → [execute] → verification-before-completion → requesting-code-review → project-docs |
+| 技术研究 | `tech_research` | 技术选型、POC | brainstorming → [execute] → project-docs |
+| 计划拆票 | `plan_to_tickets` | 计划已定，要落地成票 | to-tickets → [execute] → verification-before-completion |
 
-Opencode workflow mindset:
-```
-I give instruction → AI breaks down tasks → Multiple Agents collaborate → Automatically complete
-```
+拆票场景（`plan_to_tickets`）用于计划已经写好、需要变成可领取的任务时；`to-tickets` 需要外部任务系统或 `.scratch/` 目录，不具备就退回 `writing-plans` + `executing-plans`。
 
-When you master "orchestration" rather than "conversation", you become an AI team manager rather than an AI user.
+## 工作流定义
 
-## When to Use This Skill
+### 项目初始化（`project_init`）
 
-### ✅ Use Workflow For:
-- **Complex features** requiring design, planning, and review
-- **Multi-file refactoring** affecting architecture
-- **Major bug fixes** requiring root cause analysis
-- **User explicitly requests** workflow management
-
-### ❌ Skip Workflow For (use quick-fix):
-- **Simple typos** or documentation fixes
-- **Single-line changes** (config updates, import fixes)
-- **Minor refactors** (rename, move files)
-- **Quick bug fixes** (obvious root cause, single file)
-
-## Complexity Assessment
-
-| Complexity | Indicators | Recommended Approach |
-|------------|------------|---------------------|
-| **Low** | "typo", "rename", "simple", "minor" | Quick-fix (skip workflow) |
-| **Medium** | Standard feature/bug fixes | User choice |
-| **High** | "architecture", "refactor", "migrate", "async" | Full workflow |
-
-| Scenario | ID | Use Case |
-|----------|-----|----------|
-| Project Initialization | `project_init` | New project, repository setup |
-| Feature Development | `feature_dev` | Adding new features, modules |
-| Bug Fix | `bug_fix` | Fixing bugs, issue resolution |
-| Documentation Update | `docs_update` | Design changes, doc sync |
-| Code Refactoring | `refactor` | Restructuring existing code |
-| Technical Research | `tech_research` | Technology selection, POC |
-
-## Workflow Definitions
-
-### Project Initialization (`project_init`)
-
-| Stage | Skill | Output |
+| 阶段 | 技能 | 输出 |
 |-------|-------|--------|
-| 1 | brainstorming | Project design |
-| 2 | project-structure | `src/`, `tests/`, `docs/`, `scripts/` |
+| 1 | brainstorming | 项目设计（已获批） |
+| 2 | project-structure | `src/`、`tests/`、`docs/`、`scripts/` |
 | 3 | project-docs | `docs/design/README.md` |
 | 4 | writing-plans | `docs/plans/YYYY-MM-DD-init-plan.md` |
-| 5 | [execute] | Code implementation |
-| 6 | project-docs | Code-doc alignment check |
+| 5 | [execute] | 代码实现 |
+| 6 | project-docs | 代码与文档对齐检查 |
 
-**[execute]** = `executing-plans` or `subagent-driven-development` (see Execution Mode Selection above)
+### 功能开发（`feature_dev`）
 
-### Feature Development (`feature_dev`)
-
-| Stage | Skill | Output |
+| 阶段 | 技能 | 输出 |
 |-------|-------|--------|
-| 1 | brainstorming | Feature design |
+| 1 | brainstorming | 功能设计 |
 | 2 | project-docs | `docs/design/<feature>/README.md` |
 | 3 | writing-plans | `docs/plans/YYYY-MM-DD-feature-plan.md` |
-| 4 | [execute] | Code implementation |
-| 5 | requesting-code-review | Code review report |
-| 6 | finishing-a-development-branch | Branch merged |
+| 4 | [execute] | 代码实现 |
+| 5 | requesting-code-review | 审查报告 |
+| 6 | receiving-code-review | 反馈处理意见 |
+| 7 | finishing-a-development-branch | 分支合并 / PR |
 
-### Bug Fix (`bug_fix`)
+第 6 阶段只在审查有意见时触发；没有意见直接进第 7 阶段。
 
-| Stage | Skill | Output |
+### 缺陷修复（`bug_fix`）
+
+| 阶段 | 技能 | 输出 |
 |-------|-------|--------|
-| 1 | brainstorming | Problem analysis (design issue vs code issue) |
-| 2 | systematic-debugging | Root cause analysis |
-| 3 | [execute] | Bug fix code |
-| 4 | verification-before-completion | Verification report |
+| 1 | brainstorming | 问题归类（设计问题 vs 代码问题） |
+| 2 | diagnosing-bugs | 根因定位与证据 |
+| 3 | project-docs | 需要时更新设计文档 |
+| 4 | [execute] | 修复代码（先写失败测试） |
+| 5 | verification-before-completion | 验证证据 |
 
-**Issue classification:**
-- Design issue: Design doc update required
-- Code issue: Verify existing doc still correct
+**问题归类：**
+- 设计问题 → 更新设计文档，走 `feature_dev` 的文档阶段
+- 代码问题 → 核对现有文档仍然正确
 
-### Documentation Update (`docs_update`)
+根因不明、需要复现实验时，`diagnosing-bugs` 优先于 `systematic-debugging`；后者更适合已有明确失败信号的排查循环。
 
-| Stage | Skill | Output |
+### 文档更新（`docs_update`）
+
+| 阶段 | 技能 | 输出 |
 |-------|-------|--------|
-| 1 | brainstorming | Update scope definition |
-| 2 | project-docs | Updated design docs |
-| 3 | [execute] | Documentation changes |
+| 1 | brainstorming | 更新范围定义 |
+| 2 | project-docs | 更新后的设计文档 |
+| 3 | [execute] | 文档变更 |
+| 4 | project-docs | 复核链接与图表可渲染 |
 
-### Code Refactoring (`refactor`)
+### 代码重构（`refactor`）
 
-| Stage | Skill | Output |
+| 阶段 | 技能 | 输出 |
 |-------|-------|--------|
-| 1 | brainstorming | Refactoring analysis |
-| 2 | [execute] | Refactored code |
-| 3 | verification-before-completion | Tests pass verification |
-| 4 | requesting-code-review | Code quality review |
-| 5 | project-docs | Updated design docs |
+| 1 | brainstorming | 重构范围与约束 |
+| 2 | using-git-worktrees | 隔离工作区 |
+| 3 | [execute] | 重构后的代码 |
+| 4 | verification-before-completion | 测试通过证据 |
+| 5 | requesting-code-review | 质量审查 |
+| 6 | project-docs | 更新后的设计文档 |
 
-### Technical Research (`tech_research`)
+改动面大、跨模块时第 2 阶段必做；小范围重构可跳过。
 
-| Stage | Skill | Output |
+### 技术研究（`tech_research`）
+
+| 阶段 | 技能 | 输出 |
 |-------|-------|--------|
-| 1 | brainstorming | Option analysis, recommendation |
-| 2 | [execute] | Prototype implementation |
-| 3 | project-docs | Research report (`docs/research/<topic>.md`) |
+| 1 | brainstorming | 方案对比与建议 |
+| 2 | [execute] | 原型实现 |
+| 3 | project-docs | 研究报告（`docs/research/<topic>.md`） |
 
+### 计划拆票（`plan_to_tickets`）
 
-## Integration with Other Skills
+| 阶段 | 技能 | 输出 |
+|-------|-------|--------|
+| 1 | to-tickets | 带阻塞关系的票 |
+| 2 | [execute] | 按前沿顺序实现 |
+| 3 | verification-before-completion | 验证证据 |
 
-Workflow stages automatically trigger corresponding skills:
+## 执行模式选择
 
-| Stage | Skill | Purpose |
+| 模式 | 技能 | 会话 | 审查时机 | 最适合 |
+|------|-------|---------|----------|--------|
+| 并行隔离 | `executing-plans` + `using-git-worktrees` | 新工作树 | 全部任务完成后 | 大型功能、长期工作 |
+| 同会话 | `subagent-driven-development` | 当前会话 | 每个任务完成后 | 独立任务、快速修复 |
+
+**决策：**
+- 任务独立 + 留在当前会话 → `subagent-driven-development`
+- 需要隔离 + 上下文切换 → `executing-plans`（配 `using-git-worktrees`）
+
+**任务相互独立时**（不同子系统、不同根因、无共享状态），用 `dispatching-parallel-agents` 并行派发；有共享状态或顺序依赖就串行，不要硬并行。
+
+**执行阶段统一遵守：** `test-driven-development` 先写失败测试；动量不足或反复绕圈时停下来，回到设计阶段而不是继续打补丁。
+
+## 与其他技能的集成
+
+| 阶段 | 技能 | 用途 |
 |-------|-------|---------|
-| Design phase | `brainstorming` | Design refinement with user participation |
-| Structure phase | `project-structure` | Project scaffolding |
-| Docs phase | `project-docs` | Design documentation sync |
-| Planning phase | `writing-plans` | Implementation planning |
-| Execution phase | `executing-plans` / `subagent-driven-development` | Code execution |
-| Debug phase | `systematic-debugging` | Root cause analysis |
-| Review phase | `requesting-code-review` | Code quality check |
-| Completion phase | `finishing-a-development-branch` | Branch merge and cleanup |
-| Verification phase | `verification-before-completion` | Fix verification |
+| 设计 | `brainstorming` | 用户参与的需求澄清 |
+| 拷问 | `grill-me` / `grill-with-docs` | 把模糊计划逼成明确决策（可选） |
+| 结构 | `project-structure` | 项目脚手架 |
+| 文档 | `project-docs` | 设计文档创建与同步 |
+| 规划 | `writing-plans` | 实施计划 |
+| 拆票 | `to-tickets` | 计划转可领取任务 |
+| 执行 | `executing-plans` / `subagent-driven-development` | 代码执行 |
+| 并行 | `dispatching-parallel-agents` | 独立任务并行 |
+| 隔离 | `using-git-worktrees` | 独立工作区 |
+| 测试 | `test-driven-development` | 先写失败测试 |
+| 调试 | `diagnosing-bugs` / `systematic-debugging` | 根因分析 |
+| 审查 | `requesting-code-review` | 代码质量检查 |
+| 反馈 | `receiving-code-review` | 审查意见处理 |
+| 验证 | `verification-before-completion` | 完成前证据 |
+| 收尾 | `finishing-a-development-branch` | 分支合并与清理 |
+| 复盘 | `dev-reflection` / `gen-practice-notes` | 流程反思与经验沉淀 |
 
-**Skill invocation:**
-- Use `skill` tool to load skill content
-- Follow skill instructions exactly
-- Complete skill checklist before advancing
+**技能调用规则：**
+- 用 `skill` 工具加载技能内容，不凭记忆复述
+- 严格按技能指令执行
+- 技能检查清单未完成不推进下一阶段
 
-## Best Practices
+## 状态跟踪
 
-### Think First, Code Later
+工作流状态是可选的。需要跨会话恢复时，在项目内维护一份状态文件：
 
-Always start with design. Use `brainstorming` skill to:
-- Understand requirements
-- Explore approaches
-- Present design for approval
-
-### Small Steps, Fast Iteration
-
-Break down tasks. Use `writing-plans` skill to:
-- Create detailed task list
-- Define clear boundaries
-- Enable independent testing
-
-### Continuous Review
-
-Never skip review. Use `requesting-code-review` skill before completion:
-- Check implementation vs design
-- Verify tests pass
-- Ensure code quality
-
-### Clear Boundaries
-
-Define constraints clearly:
-- What NOT to modify
-- API compatibility requirements
-- Error handling expectations
-
-### Use AGENTS.md for Project Standards
-
-Create `AGENTS.md` in project root:
-
-```markdown
-# 项目规范
-
-## 技术栈
-- 前端：React 18 + TypeScript + Vite
-- 后端：Node.js + Express + PostgreSQL
-- 部署：Docker + AWS
-
-## 编码规范
-- 使用 ESLint + Prettier
-- 组件使用函数式 + Hooks
-- 状态管理使用 Zustand
-- API 调用使用 React Query
-
-## 目录结构
-- `/src/components` - 可复用组件
-- `/src/features` - 功能模块
-- `/src/hooks` - 自定义 Hooks
-- `/src/utils` - 工具函数
-
-## 命名规范
-- 组件：PascalCase
-- 函数：camelCase
-- 常量：UPPER_SNAKE_CASE
-- 文件：kebab-case
+```
+docs/workflow/<feature-slug>.yaml
 ```
 
-## Common Pitfalls
+```yaml
+scenario: feature_dev
+current_stage: 3
+stages:
+  - name: brainstorming
+    status: completed
+    output: docs/design/<feature>/README.md
+  - name: project-docs
+    status: completed
+  - name: writing-plans
+    status: in_progress
+    output: docs/plans/2026-12-04-feature-plan.md
+```
 
-| Pitfall | Wrong | Right |
+- 阶段状态只取 `pending` / `in_progress` / `completed` / `skipped`
+- 每阶段记录 `output` 路径，便于下一个会话直接接手
+- 用户没要求跟踪时不要建这个文件，口头汇报进度即可
+
+## 最佳实践
+
+### 先思考，后编码
+
+始终从设计开始。用 `brainstorming`：理解需求 → 探索方案 → 提交设计获批。设计没批就写代码，返工成本最高。
+
+### 小步快跑
+
+用 `writing-plans` 拆任务：详细清单、清晰边界、可独立验证。每个任务应能在一个上下文窗口内完成。
+
+### 持续审查
+
+不跳过审查。完成前用 `requesting-code-review`：核对实现与设计一致、测试通过、代码质量达标。
+
+### 清晰边界
+
+动手前明确：哪些不能改、API 兼容要求、错误处理预期。写进计划或 `AGENTS.md`。
+
+### 用 AGENTS.md 定义项目规范
+
+在项目根目录放 `AGENTS.md`，模板见 `templates/AGENTS.md`。至少写清技术栈、编码规范、目录结构、命名规范、提交规范。
+
+### 收尾要闭环
+
+合并前跑 `verification-before-completion`，合并用 `finishing-a-development-branch`。任务收尾时用 `dev-reflection` 或 `gen-practice-notes` 把踩坑沉淀下来。
+
+## 常见陷阱
+
+| 陷阱 | 错误做法 | 正确做法 |
 |---------|-------|-------|
-| One-shot large tasks | "帮我实现一个完整的电商系统" | Break into phases: design → modules → integration |
-| No clear boundaries | "优化这个模块的性能" | Define constraints: no API changes, compatibility, tests |
-| Skip code review | 实现 → 直接提交 | 实现 → 审查 → 修复 → 提交 |
-| Ignore testing | 功能实现完就算完成 | 实现 → 单元测试 → 集成测试 → 手动测试 |
+| 一次性大任务 | 「实现一个完整电商系统」 | 分阶段：设计 → 模块 → 集成 |
+| 无清晰边界 | 「优化这个模块性能」 | 定义约束：不改 API、保持兼容、带测试 |
+| 跳过审查 | 实现 → 直接提交 | 实现 → 审查 → 修复 → 提交 |
+| 忽视测试 | 功能写完就算完成 | 先写失败测试 → 实现 → 回归 |
+| 并行硬凑 | 有共享状态还拆并行 | 串行，或先解耦再并行 |
+| 文档滞后 | 代码合了文档没动 | 收尾阶段强制 project-docs 复核 |
 
-## Troubleshooting
+## 疑难解答
 
-### Q: When should I skip workflow?
+**问：何时跳过工作流？**
+变更明显且局部（单文件）、只是参数/配置调整、用户要快、风险极低。
 
-Skip workflow when:
-- Change is obvious and localized (single file)
-- Fix is a simple parameter/config update
-- User explicitly wants quick iteration
-- Change has minimal risk
+**问：启动后发现太简单？**
+取消工作流，对实际变更走 quick-fix。
 
-### Q: What if I started workflow but realized it's too simple?
+**问：如何选场景？**
 
-Cancel workflow and use quick-fix for the actual change.
+| 任务 | 场景 |
+|------|------|
+| 修缺陷 | `bug_fix` |
+| 加功能 | `feature_dev` |
+| 更新文档 | `docs_update` |
+| 新项目 | `project_init` |
+| 重构 | `refactor` |
+| 技术选型 | `tech_research` |
+| 计划转票 | `plan_to_tickets` |
 
-### Q: How do I know which scenario to use?
+**问：审查意见技术上站不住脚？**
+用 `receiving-code-review`：先验证再改，有理由就反驳，不要表演式同意。
 
-| Task Type | Scenario |
-|-----------|----------|
-| Fixing bugs | `bug_fix` |
-| Adding features | `feature_dev` |
-| Updating docs | `docs_update` |
-| New project | `project_init` |
-| Refactoring code | `refactor` |
-| Technology research | `tech_research` |
+**问：并行 agent 互相踩了？**
+说明任务实际不独立。停并行，回到设计阶段重新划边界。
 
-## Summary
+## 总结
 
-Good workflow principles:
-
-1. **Think first, code later** - Design → Evidence → Implementation
-2. **Small steps, fast iteration** - Break down → Implement → Verify
-3. **Continuous review** - Review → Test → Improve
-4. **Clear boundaries** - Defined scope → Controlled risk
-5. **User participation** - First stage (brainstorming) + Final review
+1. **先思考，后编码** — 设计 → 证据 → 实现
+2. **小步快跑** — 分解 → 实现 → 验证
+3. **持续审查** — 审查 → 测试 → 改进
+4. **清晰边界** — 界定范围 → 控制风险
+5. **用户参与** — 第一阶段设计 + 最终审查

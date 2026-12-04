@@ -1,8 +1,6 @@
-# Project Agents Template
+# 项目 AGENTS 模板
 
-# 项目规范模板
-
-Copy this file to your project root as `AGENTS.md` to help AI agents understand your project conventions.
+把本文件复制到项目根目录作为 `AGENTS.md`，让 AI agent 了解项目约定。
 
 ## 技术栈
 
@@ -31,6 +29,12 @@ Copy this file to your project root as `AGENTS.md` to help AI agents understand 
 - 常量：UPPER_SNAKE_CASE
 - 文件：kebab-case
 
+## 文档约定
+
+- 设计文档：`docs/design/`，总体设计 `docs/design/README.md`，模块设计 `docs/design/<module>/README.md`
+- 实施计划：`docs/plans/YYYY-MM-DD-<topic>.md`
+- 工作流状态（可选）：`docs/workflow/<feature-slug>.yaml`
+
 ## Git 提交规范
 
 - `feat`: 新功能
@@ -43,6 +47,7 @@ Copy this file to your project root as `AGENTS.md` to help AI agents understand 
 ## Agent 使用指南
 
 ### 新功能开发
+
 ```
 @architect 设计方案
 @explorer 搜索相关代码
@@ -52,6 +57,7 @@ Copy this file to your project root as `AGENTS.md` to help AI agents understand 
 ```
 
 ### Bug 修复
+
 ```
 @explorer 定位问题
 @architect 分析原因
@@ -60,6 +66,7 @@ Copy this file to your project root as `AGENTS.md` to help AI agents understand 
 ```
 
 ### 代码审查
+
 ```
 @reviewer 审查代码，检查：
 1. 安全性
@@ -67,3 +74,9 @@ Copy this file to your project root as `AGENTS.md` to help AI agents understand 
 3. 可维护性
 4. 测试覆盖
 ```
+
+## 完成标准
+
+- 实现前先有失败的测试
+- 合并前跑完验证命令并贴出输出
+- 设计文档与代码同步更新

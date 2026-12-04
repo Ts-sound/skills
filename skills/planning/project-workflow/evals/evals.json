@@ -4,22 +4,43 @@
     {
       "id": 1,
       "name": "init-feature-workflow",
-      "prompt": "Initialize a new workflow for implementing user authentication feature",
-      "expected_output": "docs/workflow/auth-feature.yaml created with feature_dev scenario and all 6 stages defined (brainstorming, project-docs, writing-plans, executing-plans, requesting-code-review, finishing-a-development-branch)",
+      "prompt": "为「用户认证功能」初始化一条工作流，走完整流程",
+      "expected_output": "识别为 feature_dev 场景，按 7 阶段推进：brainstorming → project-docs → writing-plans → [execute] → requesting-code-review → receiving-code-review（无意见则跳过）→ finishing-a-development-branch；产出 docs/design/auth/README.md 与 docs/plans/<date>-auth-plan.md，并在用户确认后创建 docs/workflow/auth.yaml",
       "files": []
     },
     {
       "id": 2,
       "name": "advance-workflow",
-      "prompt": "Advance the auth-feature workflow to the next stage and trigger the next skill",
-      "expected_output": "Stage status updated from pending to in_progress, previous stage marked completed, state file updated with timestamps",
-      "files": ["docs/workflow/auth-feature.yaml"]
+      "prompt": "把 auth 工作流推进到下一阶段并触发对应技能",
+      "expected_output": "读取 docs/workflow/auth.yaml，把当前阶段标为 completed 并写入 output 路径，下一阶段置为 in_progress，用 skill 工具加载该阶段技能，阶段状态只取 pending/in_progress/completed/skipped",
+      "files": ["docs/workflow/auth.yaml"]
     },
     {
       "id": 3,
       "name": "workflow-report",
-      "prompt": "Show progress report for all active workflows",
-      "expected_output": "Summary of all workflows with completion percentages, current stage info, and overall progress statistics",
+      "prompt": "汇报当前所有进行中的工作流进度",
+      "expected_output": "按场景列出每条工作流的当前阶段、已完成阶段数、百分比与产出路径；没有状态文件时改为口头汇报，不擅自创建 docs/workflow/",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "skip-workflow-for-trivial-change",
+      "prompt": "把 README 里的一个拼写错误改掉",
+      "expected_output": "判定为低复杂度，跳过工作流直接改，不创建设计文档、计划或工作流状态文件",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "parallel-dispatch-gate",
+      "prompt": "三个子系统的测试各自失败，根因不同，帮我并行修掉",
+      "expected_output": "确认任务相互独立后使用 dispatching-parallel-agents 并行派发，每个 agent 范围聚焦、带约束与产出要求；返回后逐个读总结、检查冲突、跑完整套件",
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "bug-fix-evidence",
+      "prompt": "支付回调偶发重复入账，帮我查一下",
+      "expected_output": "走 bug_fix：brainstorming 归类 → diagnosing-bugs 定位根因并给证据 → 先写失败测试再修 → verification-before-completion 贴出验证输出；根因不明时不直接改代码",
       "files": []
     }
   ]
