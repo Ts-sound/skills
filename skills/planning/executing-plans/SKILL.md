@@ -1,6 +1,6 @@
 ---
 name: executing-plans
-description: 当你有一份书面实施计划，需要在独立会话中执行并设置审查检查点时使用
+description: 当你有一份书面实施计划，需要在当前会话、当前工作区中分批执行并设置人工审查检查点时使用
 ---
 
 # 执行计划
@@ -79,6 +79,9 @@ description: 当你有一份书面实施计划，需要在独立会话中执行�
 ## 集成
 
 **必需的工作流技能：**
-- **using-git-worktrees** - 必需：开始前设置隔离工作区
 - **writing-plans** - 创建此技能所执行的计划
 - **finishing-a-development-branch** - 所有任务完成后完成开发
+
+**可选：**
+- **using-git-worktrees** - 需要与当前工作区隔离时再建；同会话执行默认就在当前工作区做
+- **subagent-driven-development** - 需要每任务独立 subagent + 两段审查时改用它

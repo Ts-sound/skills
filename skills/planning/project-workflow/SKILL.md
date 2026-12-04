@@ -114,7 +114,7 @@ graph TD
 
 拆票场景（`plan_to_tickets`）用于计划已经写好、需要变成可领取的任务时；`to-tickets` 需要外部任务系统或 `.scratch/` 目录，不具备就退回 `writing-plans` + `executing-plans`。
 
-**隔离工作区（`using-git-worktrees`）是执行前的统一前置**：凡是要写代码的场景（`feature_dev`、`refactor`、`tech_research`、`plan_to_tickets`）都先建 worktree，再进 `[execute]`。只有 `bug_fix`、`docs_update` 这类单点小改动可以在当前工作区直接做。
+**工作区按执行模式定**：走隔离并行执行（`subagent-driven-development`）的场景（`feature_dev`、`refactor`、`tech_research`、`plan_to_tickets`）先建 worktree 再进 `[execute]`；走同会话执行（`executing-plans`）的场景在当前工作区做，`bug_fix`、`docs_update` 也在这里做。
 
 ## 工作流定义
 
@@ -202,14 +202,15 @@ graph TD
 
 ## 执行模式选择
 
-| 模式 | 技能 | 会话 | 审查时机 | 最适合 |
-|------|-------|---------|----------|--------|
-| 并行隔离 | `executing-plans` + `using-git-worktrees` | 新工作树 | 全部任务完成后 | 大型功能、长期工作 |
-| 同会话 | `subagent-driven-development` | 当前会话 | 每个任务完成后 | 独立任务、快速修复 |
+| 模式 | 技能 | 会话 | 工作区 | 审查时机 | 最适合 |
+|------|-------|---------|--------|----------|--------|
+| 同会话执行 | `executing-plans` | 当前会话 | 当前工作区 | 每批（默认 3 个任务）后人工审查 | 任务耦合、要人把关、改动可控 |
+| 隔离并行执行 | `subagent-driven-development` + `using-git-worktrees` | 主控在当前会话 | 独立 worktree | 每个任务后两段审查（规格 → 质量） | 任务独立、要上下文隔离、快速迭代 |
 
 **决策：**
-- 任务独立 + 留在当前会话 → `subagent-driven-development`
-- 需要隔离 + 上下文切换 → `executing-plans`（配 `using-git-worktrees`）
+- 任务耦合 / 要人逐批把关 / 改动就在当前工作区 → `executing-plans`（同会话执行）
+- 任务独立 / 要上下文隔离 / 主控不切换会话 → `subagent-driven-development`（隔离并行执行，先建 worktree）
+- 两者都**不是**「并行」：并行只发生在任务组之间，用 `dispatching-parallel-agents`
 
 **任务相互独立时**（不同子系统、不同根因、无共享状态），用 `dispatching-parallel-agents` 并行派发；有共享状态或顺序依赖就串行，不要硬并行。
 
@@ -280,9 +281,9 @@ stages:
 
 用 `writing-plans` 拆任务：详细清单、清晰边界、可独立验证。每个任务应能在一个上下文窗口内完成。
 
-### 执行前先隔离
+### 隔离并行先建 worktree
 
-要写代码就先建 worktree（`using-git-worktrees`）：目录优先级「已有目录 > CLAUDE.md 约定 > 问用户」，项目内目录必须 `git check-ignore` 确认被忽略，建完跑一遍基线测试确认干净。基线红着就开工，分不清新 bug 还是旧问题。
+走隔离并行执行就先建 worktree（`using-git-worktrees`）：目录优先级「已有目录 > CLAUDE.md 约定 > 问用户」，项目内目录必须 `git check-ignore` 确认被忽略，建完跑一遍基线测试确认干净——基线红着就开工，分不清新 bug 还是旧问题。同会话执行在当前工作区做，但开工前确认不在 main/master 上。
 
 ### 持续审查
 
@@ -310,7 +311,7 @@ stages:
 | 忽视测试 | 功能写完就算完成 | 先写失败测试 → 实现 → 回归 |
 | 并行硬凑 | 有共享状态还拆并行 | 串行，或先解耦再并行 |
 | 文档滞后 | 代码合了文档没动 | 收尾阶段强制 project-docs 复核 |
-| 不建 worktree 直接改 | 在主干上铺开多文件改动 | 执行前先隔离，基线测试通过再动手 |
+| 该隔离却在主干铺开 | 隔离并行执行不建 worktree，多任务互相踩 | 先建 worktree 并跑基线测试，再派 subagent |
 | worktree 目录没忽略 |  contents 被 git 跟踪，污染 status | 建之前 `git check-ignore`，没忽略先补 `.gitignore` 并提交 |
 
 ## 疑难解答

@@ -217,9 +217,9 @@ description: 当你有多步骤任务的规格说明或需求，并准备在改�
 
 **执行选项：**
 
-**1. 子代理驱动（本会话）**——按合并组顺序执行，规格 + 质量审查
-**2. 并行代理（本会话）**——独立组通过 dispatching-parallel-agents 并发运行
-**3. 并行会话（独立）**——使用 executing-plans 打开新会话，分批执行
+**1. 同会话执行（当前工作区）**——`executing-plans`，分批执行（默认前 3 个任务），批次间人工审查
+**2. 隔离并行执行（独立 worktree）**——`subagent-driven-development`，每任务新 subagent + 规格/质量两段审查
+**3. 并行组并发（独立 worktree）**——独立组通过 `dispatching-parallel-agents` 并发运行
 
 **选择哪种方式？”**
 
@@ -227,19 +227,20 @@ description: 当你有多步骤任务的规格说明或需求，并准备在改�
 
 **“计划已完成。所有任务紧密耦合。两个选项：**
 
-**1. 子代理驱动（本会话）**——顺序执行并审查
-**2. 并行会话（独立）**——使用 executing-plans 打开新会话
+**1. 同会话执行（当前工作区）**——`executing-plans`，顺序执行并分批审查
+**2. 隔离并行执行（独立 worktree）**——`subagent-driven-development`，每任务新 subagent + 两段审查
 
 **选择哪种方式？”**
 
-**如果选择子代理驱动：**
-- **必需子技能：** 使用 superpowers:subagent-driven-development
-- 留在本会话
-- 每个任务使用新的子代理 + 代码审查
+**如果选择同会话执行：**
+- **必需子技能：** 使用 superpowers:executing-plans
+- 留在本会话、当前工作区
+- 分批执行，批次之间报告并等待审查
 
-**如果选择并行会话：**
-- 引导他们在工作树中打开新会话
-- **必需子技能：** 新会话使用 superpowers:executing-plans
+**如果选择隔离并行执行：**
+- **必需子技能：** 使用 superpowers:subagent-driven-development
+- 先建 worktree（using-git-worktrees）
+- 主控留在本会话，每个任务派新 subagent + 两段审查
 
 ## 执行后检查清单
 

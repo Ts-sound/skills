@@ -1,6 +1,6 @@
 ---
 name: subagent-driven-development
-description: Use when executing implementation plans with independent tasks in the current session
+description: Use when executing implementation plans with independent tasks in isolated worktrees, dispatching a fresh subagent per task with two-stage review
 ---
 
 # Subagent-Driven Development
@@ -15,10 +15,10 @@ Execute plan by dispatching fresh subagent per task, with two-stage review after
 graph TD
     A{{"Have implementation plan?"}} -->|yes| B{{"Tasks mostly independent?"}};
     A -->|no| F["Manual execution or brainstorm first"];
-    B -->|yes| C{{"Stay in this session?"}};
+    B -->|yes| C{{"Need context isolation?"}};
     B -->|no - tightly coupled| F;
     C -->|yes| D["subagent-driven-development"];
-    C -->|no - parallel session| E["executing-plans"];
+    C -->|no - same workspace| E["executing-plans"];
 
     classDef endnode fill:#f9f;
     classDef decision fill:#ddf;
@@ -28,9 +28,9 @@ graph TD
     class D,E,F process;
 ```
 
-**vs. Executing Plans (parallel session):**
-- Same session (no context switch)
-- Fresh subagent per task (no context pollution)
+**vs. Executing Plans (same session, same workspace):**
+- 主控留在当前会话，实现派给全新 subagent（上下文不污染）
+- 每个任务在独立 worktree 中隔离，任务之间互不干扰
 - Two-stage review after each task: spec compliance first, then code quality
 - Faster iteration (no human-in-loop between tasks)
 
@@ -171,9 +171,9 @@ Done!
 - Subagent can ask questions (before AND during work)
 
 **vs. Executing Plans:**
-- Same session (no handoff)
-- Continuous progress (no waiting)
-- Review checkpoints automatic
+- 主控不切换会话，进度连续（不用等人）
+- 审查检查点自动（每任务两段，不靠人催）
+- 隔离工作区，多任务并行时互不踩踏
 
 **Efficiency gains:**
 - No file reading overhead (controller provides full text)
@@ -200,7 +200,7 @@ Done!
 - Start implementation on main/master branch without explicit user consent
 - Skip reviews (spec compliance OR code quality)
 - Proceed with unfixed issues
-- Dispatch multiple implementation subagents in parallel (conflicts)
+- Dispatch multiple implementation subagents in parallel without isolated worktrees (conflicts)
 - Make subagent read plan file (provide full text instead)
 - Skip scene-setting context (subagent needs to understand where task fits)
 - Ignore subagent questions (answer before letting them proceed)
@@ -240,4 +240,4 @@ Done!
 - **test-driven-development** - Subagents follow TDD for each task
 
 **Alternative workflow:**
-- **executing-plans** - Use for parallel session instead of same-session execution
+- **executing-plans** - Use for same-session, same-workspace execution instead of isolated subagents
