@@ -1,16 +1,16 @@
 ---
 name: handoff
-description: Compact the current conversation into a handoff document for another agent to pick up.
-argument-hint: "What will the next session be used for?"
+description: 把当前对话压缩成交接文档，供下一个 agent 接手继续工作。
+argument-hint: "下一个会话要用来做什么？"
 disable-model-invocation: true
 ---
 
-Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS (`$TMPDIR`, else `/tmp`; `%TEMP%` on Windows) - not the current workspace.
+写一份交接文档，总结当前对话，让全新的 agent 能接着干。保存到用户操作系统的临时目录（`$TMPDIR`，没有则 `/tmp`；Windows 用 `%TEMP%`），不要放在当前工作区。
 
-Include a "suggested skills" section in the document, naming which skills the next agent should call the Skill tool for.
+文档中要包含「建议使用的 skills」一节，写明下一个 agent 该调用 Skill 工具加载哪些 skill。
 
-Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
+不要重复其他产物（规格、计划、ADR、issue、提交、diff）里已有的内容，用路径或 URL 引用即可。
 
-Redact any sensitive information, such as API keys, passwords, or personally identifiable information.
+脱敏处理 API key、密码、个人信息等敏感内容。
 
-If the user passed arguments, treat them as a description of what the next session will focus on and tailor the doc accordingly.
+如果用户传了参数，把它当作下一个会话的关注点描述，据此调整文档内容。
