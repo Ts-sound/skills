@@ -103,7 +103,7 @@ python3 scripts/maintain_csv.py move-skill <name> <category>
 
 | 目录 | 说明 |
 |------|------|
-| `skills/` | 客户端扫描目录（按分类组织，当前 5 个分类 35 个 skill） |
+| `skills/` | 客户端扫描目录（按分类组织，当前 5 个分类 37 个 skill） |
 | `sources/` | 第三方 git submodule 缓存 |
 | `data/` | CSV 元数据（脚本维护） |
 | `scripts/` | 自动化脚本 |
@@ -121,7 +121,7 @@ python3 scripts/maintain_csv.py move-skill <name> <category>
 
 ## 已引入 Skills
 
-共 35 个，分布在 5 个分类（以 `skills/` 目录实际内容为准，插件会自动扫描并注入说明）。
+共 37 个，分布在 5 个分类（以 `skills/` 目录实际内容为准，插件会自动扫描并注入说明）。
 
 | Skill | 分类 | 来源 |
 |-------|------|------|
@@ -139,6 +139,8 @@ python3 scripts/maintain_csv.py move-skill <name> <category>
 | handoff | utility | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | humanizer-zh | utility | [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) |
 | kbase | knowledge | 本地编写 |
+| mcu-project-organizer-v13 | knowledge | 本地编写（未登记 CSV） |
+| mcu-qa-assistant-v5 | knowledge | 本地编写（未登记 CSV） |
 | md2talk-video | utility | 本地编写 |
 | to-tickets | planning | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | triage | planning | [mattpocock/skills](https://github.com/mattpocock/skills) |

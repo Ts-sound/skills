@@ -155,7 +155,7 @@ python3 scripts/maintain_csv.py move-skill <name> <category>
 - `sources/` 使用 git submodule，保留完整历史；`.gitmodules` 不手动编辑
 - 新克隆必须 `git submodule update --init --recursive`，否则 `update.py` 会跳过全部源
 - `sources/` 内容不手动修改；`data/` CSV 只由脚本写入
-- 本地自研 skill（`on-demand-toolkit`、`gen-practice-notes`、`kbase`、`md2talk-video`）不在 CSV 管理范围，`sync.py` 不会处理
+- 本地自研 skill（`on-demand-toolkit`、`gen-practice-notes`、`kbase`、`md2talk-video`、`mcu-project-organizer-v13`、`mcu-qa-assistant-v5`）不在 CSV 管理范围，`sync.py` 不会处理
 
 ### 环境注意（Windows）
 
