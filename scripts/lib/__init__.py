@@ -24,7 +24,7 @@ THIRD_SKILLS_FIELDS = [
     "imported_date", "modified", "last_sync", "priority"
 ]
 
-VALID_CATEGORIES = {"core", "engineering", "planning", "productivity", "project-mgmt", "knowledge"}
+VALID_CATEGORIES = {"meta", "engineering", "planning", "knowledge", "utility"}
 
 
 def ensure_dirs():

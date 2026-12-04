@@ -15,19 +15,24 @@ CATEGORY_HINTS = {
     "mcp": "engineering",
     "debug": "engineering",
     "test": "engineering",
-    "doc": "productivity",
-    "pdf": "productivity",
-    "docx": "productivity",
-    "pptx": "productivity",
-    "xlsx": "productivity",
-    "spreadsheet": "productivity",
-    "skill-creator": "core",
-    "theme": "productivity",
-    "art": "productivity",
-    "canvas": "productivity",
-    "gif": "productivity",
-    "comms": "productivity",
-    "brand": "productivity",
+    "review": "engineering",
+    "doc": "utility",
+    "pdf": "utility",
+    "docx": "utility",
+    "pptx": "utility",
+    "xlsx": "utility",
+    "spreadsheet": "utility",
+    "skill-creator": "meta",
+    "theme": "utility",
+    "art": "utility",
+    "canvas": "utility",
+    "gif": "utility",
+    "comms": "utility",
+    "brand": "utility",
+    "brainstorm": "planning",
+    "plan": "planning",
+    "triage": "planning",
+    "ticket": "planning",
 }
 
 
@@ -37,7 +42,7 @@ def guess_category(skill_name: str, description: str) -> str:
     for keyword, cat in CATEGORY_HINTS.items():
         if keyword in combined:
             return cat
-    return "productivity"
+    return "utility"
 
 
 def generate_report(source_name: str, skills: list) -> str:

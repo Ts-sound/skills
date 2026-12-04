@@ -39,12 +39,11 @@ graph TB
 
 | 分类 | 定位 | 目录 | 示例 |
 |------|------|------|------|
-| core | 基础工具，不依赖项目上下文 | `skills/core/` | mermaid-diagram, skill-creator |
-| engineering | 编码、测试、调试 | `skills/engineering/` | test-driven-development, systematic-debugging |
-| planning | 需求分析、方案设计 | `skills/planning/` | brainstorming, writing-plans |
-| productivity | 效率提升 | `skills/productivity/` | dispatching-parallel-agents |
-| project-mgmt | 项目流程管理 | `skills/project-mgmt/` | project-workflow, project-ci-cd |
-| knowledge | 知识沉淀、知识库维护 | `skills/knowledge/` | kbase, gen-practice-notes |
+| meta | 产出 agent 元能力、工具链、行为约束 | `skills/meta/` | skill-creator, find-skills, writing-for-agents |
+| engineering | 产出可运行代码、配置、测试、CI/CD、项目结构 | `skills/engineering/` | test-driven-development, systematic-debugging, project-ci-cd |
+| planning | 产出计划、任务定义、issue、编排策略 | `skills/planning/` | brainstorming, writing-plans, triage |
+| knowledge | 产出可复用知识资产：文档内容、规范、复盘 | `skills/knowledge/` | kbase, gen-practice-notes, dev-reflection |
+| utility | 产出一次性转换/生成/压缩/媒体/通信优化 | `skills/utility/` | caveman, handoff, md2talk-video |
 
 ### Skill 目录结构
 
@@ -88,7 +87,7 @@ sequenceDiagram
 | ID | Skill | 描述 | 推荐度 | 建议分类 | 确认 |
 |----|-------|------|--------|----------|------|
 | 1  | xxx   | ...  | 5      | engineering | ✅ |
-| 2  | yyy   | ...  | 3      | productivity | |
+| 2  | yyy   | ...  | 3      | utility | |
 
 用户回复时将确认列标记为 ✅ 或留空跳过，也可修改分类列。
 ```

@@ -9,10 +9,10 @@
 
 ## 范围
 
-- 目录结构创建（skills/ 6个分类子目录、sources/、data/、docs/reports/）
+- 目录结构创建（skills/ 5个分类子目录、sources/、data/、docs/reports/）
 - 文档体系建立（README.md、AGENTS.md、docs/design/、docs/requirements.md、docs/decisions.md）
 - 数据文件创建（data/sub-repo.csv、data/3rd-skills.csv）
-- 分类体系定义（core、engineering、planning、productivity、project-mgmt、knowledge）
+- 分类体系定义（meta、engineering、planning、knowledge、utility）
 - Skills 管理流程规范（添加源、调研、引入、更新）
 - 第三方 skills 的实际拉取和调研（后续任务）
 - 自动化同步脚本编写（scripts/，后续任务）
@@ -24,7 +24,7 @@
 ### 功能需求
 
 #### F1: 目录结构管理
-- 创建 `skills/` 分类子目录（core、engineering、planning、productivity、project-mgmt、knowledge）
+- 创建 `skills/` 分类子目录（meta、engineering、planning、knowledge、utility）
 - 创建 `sources/` 作为第三方源码缓存
 - 创建 `data/` 存放脚本维护的 CSV 数据
 - 创建 `docs/reports/` 存放调研报告
@@ -145,17 +145,15 @@
 ├── .gitignore
 │
 ├── skills/                             # opencode 扫描目录
-│   ├── core/                           # 核心基础 skills
+│   ├── meta/                           # agent 元能力、工具链、行为约束
 │   │   └── <skill-name>/SKILL.md
-│   ├── engineering/                    # 编码、测试、调试
+│   ├── engineering/                    # 编码、测试、调试、CI/CD、项目结构
 │   │   └── <skill-name>/SKILL.md
-│   ├── planning/                       # 需求分析、方案设计
+│   ├── planning/                       # 计划、任务定义、issue、编排策略
 │   │   └── <skill-name>/SKILL.md
-│   ├── productivity/                   # 效率提升
+│   ├── knowledge/                      # 知识沉淀、知识库维护
 │   │   └── <skill-name>/SKILL.md
-│   ├── project-mgmt/                   # 项目流程管理
-│   │   └── <skill-name>/SKILL.md
-│   └── knowledge/                      # 知识沉淀、知识库维护
+│   └── utility/                        # 一次性转换/生成/压缩/媒体
 │       └── <skill-name>/SKILL.md
 │
 ├── sources/                            # 第三方 git submodule 缓存
@@ -183,12 +181,11 @@
 
 | 分类 | 定位 | 目录 |
 |------|------|------|
-| core | 基础工具，不依赖项目上下文 | skills/core/ |
-| engineering | 编码、测试、调试 | skills/engineering/ |
-| planning | 需求分析、方案设计 | skills/planning/ |
-| productivity | 效率提升 | skills/productivity/ |
-| project-mgmt | 项目流程管理 | skills/project-mgmt/ |
-| knowledge | 知识沉淀、知识库维护 | skills/knowledge/ |
+| meta | 产出 agent 元能力、工具链、行为约束 | skills/meta/ |
+| engineering | 产出可运行代码、配置、测试、CI/CD、项目结构 | skills/engineering/ |
+| planning | 产出计划、任务定义、issue、编排策略 | skills/planning/ |
+| knowledge | 产出可复用知识资产：文档内容、规范、复盘 | skills/knowledge/ |
+| utility | 产出一次性转换/生成/压缩/媒体/通信优化 | skills/utility/ |
 
 ### 工作流
 

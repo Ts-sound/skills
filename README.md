@@ -113,34 +113,54 @@ python3 scripts/maintain_csv.py move-skill <name> <category>
 
 | 分类 | 定位 |
 |------|------|
-| core | 基础工具 |
-| engineering | 编码/测试/调试 |
-| planning | 需求分析/方案设计 |
-| productivity | 效率提升 |
-| project-mgmt | 项目流程管理 |
+| meta | agent 元能力、工具链、行为约束 |
+| engineering | 编码、测试、调试、CI/CD、项目结构 |
+| planning | 计划、任务定义、issue、编排策略 |
 | knowledge | 知识沉淀与知识库维护 |
+| utility | 一次性转换/生成/压缩/媒体/通信优化 |
 
 ## 已引入 Skills
 
-共 16 个，分布在 5 个分类（以 `skills/` 目录实际内容为准，插件会自动扫描并注入说明）。
+共 36 个，分布在 5 个分类（以 `skills/` 目录实际内容为准，插件会自动扫描并注入说明）。
 
 | Skill | 分类 | 来源 |
 |-------|------|------|
-| find-skills | core | [vercel-labs/skills](https://github.com/vercel-labs/skills) |
-| on-demand-toolkit | core | 本地编写 |
-| skill-creator | core | [anthropics/skills](https://github.com/anthropics/skills) |
-| writing-for-agents | core | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| find-skills | meta | [vercel-labs/skills](https://github.com/vercel-labs/skills) |
+| on-demand-toolkit | meta | 本地编写 |
+| skill-creator | meta | [anthropics/skills](https://github.com/anthropics/skills) |
+| writing-for-agents | meta | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | diagnosing-bugs | engineering | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | frontend-design | engineering | [anthropics/skills](https://github.com/anthropics/skills) |
 | grill-me | engineering | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | grill-with-docs | engineering | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| caveman | productivity | 本地保留副本（源仓库已移除该目录） |
+| python-uv | engineering | 本地编写（未登记 CSV） |
+| caveman | utility | 本地保留副本（源仓库已移除该目录） |
 | gen-practice-notes | knowledge | 本地编写 |
-| handoff | productivity | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| humanizer-zh | productivity | [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) |
+| handoff | utility | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| humanizer-zh | utility | [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh) |
 | kbase | knowledge | 本地编写 |
-| md2talk-video | productivity | 本地编写 |
-| to-tickets | project-mgmt | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| triage | project-mgmt | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| md2talk-video | utility | 本地编写 |
+| to-tickets | planning | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| triage | planning | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| brainstorming | planning | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| writing-plans | planning | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| executing-plans | planning | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| subagent-driven-development | planning | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| dispatching-parallel-agents | planning | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| project-workflow | planning | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| systematic-debugging | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| test-driven-development | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| verification-before-completion | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| requesting-code-review | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| receiving-code-review | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| using-git-worktrees | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| finishing-a-development-branch | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| project-ci-cd | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| project-structure | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| mermaid-diagram | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| dev-reflection | knowledge | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| project-docs | utility | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
+| using-superpowers | meta | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
 
-> `planning/` 分类暂未引入 skill；`caveman` 因上游删除目录，已转为本地维护，`sync.py` 对其报 warning 属预期。
+> `caveman` 因上游删除目录，已转为本地维护，`sync.py` 对其报 warning 属预期。
+> `Ts-sound/superpowers` 为本地直拷（方案 B），未登记 `data/sub-repo.csv`，`sync.py` / `diff.py` 不管理。

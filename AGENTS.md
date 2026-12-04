@@ -8,12 +8,11 @@
 
 ```
 /
-├── skills/           # 客户端扫描目录（6 个分类，当前 5 个分类在用）
-│   ├── core/
+├── skills/           # 客户端扫描目录（5 个分类）
+│   ├── meta/         # agent 元能力、工具链、行为约束
 │   ├── engineering/
-│   ├── planning/     # 空
-│   ├── productivity/
-│   ├── project-mgmt/
+│   ├── planning/
+│   ├── utility/      # 一次性转换/生成/压缩/媒体
 │   └── knowledge/    # 知识沉淀与知识库维护
 ├── sources/          # 第三方 git submodule 缓存（只读，不手动修改）
 ├── data/
@@ -127,13 +126,14 @@ python3 scripts/maintain_csv.py move-skill <name> <category>
 
 - 使用短名：`auth/` 而非 `authentication/`
 - 小写 + 短横线：`web-artifacts-builder/`
-- 分类标准：
-  - **core** — 基础工具（skill-creator, find-skills）
-  - **engineering** — 编码/测试/调试（diagnosing-bugs, frontend-design）
-  - **planning** — 需求分析/方案设计（暂空）
-  - **productivity** — 效率提升与文本处理（handoff, humanizer-zh）
-  - **project-mgmt** — 项目流程管理（triage, to-tickets）
-  - **knowledge** — 知识沉淀与知识库维护（kbase, gen-practice-notes）
+- 分类标准（单一主维度：主产出物；一个 skill 只给一个主类）：
+  - **meta** — 产出 agent 元能力、工具链、行为约束（skill-creator, find-skills, writing-for-agents）
+  - **engineering** — 产出可运行代码、配置、测试、CI/CD、项目结构（diagnosing-bugs, frontend-design, project-ci-cd）
+  - **planning** — 产出计划、任务定义、issue、编排策略（writing-plans, triage, to-tickets）
+  - **knowledge** — 产出可复用知识资产：文档内容、规范、复盘（kbase, gen-practice-notes）
+  - **utility** — 产出一次性转换/生成/压缩/媒体/通信优化（caveman, handoff, humanizer-zh）
+- 判定顺序：meta → engineering → planning → knowledge → utility。多产出按主用途判；仍不清就拆 skill，不硬塞
+- `project-*` 只是命名前缀（域标签），不决定分类
 
 ### 报告规范
 
@@ -145,7 +145,7 @@ python3 scripts/maintain_csv.py move-skill <name> <category>
 | 1  | diagnosing-bugs | 系统化排障流程 | 5 | engineering | ✅ |
 ```
 
-- `ID` 为数字；`Skill` 为 `[\w-]+`（目录名/短名）；`推荐度` 为 1–5（纯数字）；`分类` 必须是 6 个合法值之一（否则 `import.py` 回退 `productivity` 并警告）；`确认` 列只有该列填 ✅ 才会被引入
+- `ID` 为数字；`Skill` 为 `[\w-]+`（目录名/短名）；`推荐度` 为 1–5（纯数字）；`分类` 必须是 5 个合法值之一（meta、engineering、planning、knowledge、utility，否则 `import.py` 回退 `utility` 并警告）；`确认` 列只有该列填 ✅ 才会被引入
 - 描述使用中文，可保留技术名词；体积大（>1MB）或依赖外部服务的 skill 在描述或报告备注中标明
 - 每个源仓库一份报告：`docs/reports/<owner-repo>.md`；跨源汇总评估可另建 `docs/reports/new-skills-<date>.md`（能否引入只看 ✅ 行，不看文件名）
 - 报告顶部「源仓库」应写真实 GitHub URL，不要用目录名拼 URL（owner-repo 是本地命名）

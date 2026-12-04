@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from lib import ensure_dirs, add_skill_csv, copy_skill, SOURCES_DIR
 
-VALID_CATEGORIES = {"core", "engineering", "planning", "productivity", "project-mgmt", "knowledge"}
+VALID_CATEGORIES = {"meta", "engineering", "planning", "knowledge", "utility"}
 
 
 def parse_confirmed_report(report_path: Path) -> list:
@@ -26,8 +26,8 @@ def parse_confirmed_report(report_path: Path) -> list:
         category = match.group(3)
 
         if category not in VALID_CATEGORIES:
-            print(f"Warning: Invalid category '{category}' for skill '{skill_name}', using 'productivity'")
-            category = "productivity"
+            print(f"Warning: Invalid category '{category}' for skill '{skill_name}', using 'utility'")
+            category = "utility"
 
         confirmed.append({
             "id": skill_id,
