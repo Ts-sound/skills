@@ -2,7 +2,7 @@
 name: on-demand-toolkit
 description: |
   按需安装第三方常用工具指南。当用户需要安装或配置常用开发工具时触发。
-  触发条件：安装工具、配置 MCP、设置浏览器自动化、UI/UX 设计工具、bb-browser、ui-ux-pro-max、playwright-mcp、code-review-graph、代码图谱、代码审查、superpowers、lark-cli、飞书、open-design、impeccable、前端设计、AI slop、hyperframes、视频生成、ppt-master、oh-my-ppt、幻灯片、browser-use、浏览器自动化、archify、diagram-design、架构图、图表生成、book-to-skill、书转 skill、PDF 转 skill、读书、hallmark、反 AI 味、text-to-cad、CAD、3D 建模、STEP、URDF、i-have-adhd、ADHD、输出格式、精简输出、lemo-opuscar、代码做片、风格化短片、browser-skill、Browserskill、浏览器插件、bsk、officecli、Office CLI、docx/xlsx/pptx 命令行。
+  触发条件：安装工具、配置 MCP、设置浏览器自动化、UI/UX 设计工具、bb-browser、ui-ux-pro-max、playwright-mcp、code-review-graph、代码图谱、代码审查、superpowers、lark-cli、飞书、open-design、impeccable、前端设计、AI slop、hyperframes、视频生成、ppt-master、oh-my-ppt、幻灯片、browser-use、浏览器自动化、archify、diagram-design、架构图、图表生成、book-to-skill、书转 skill、PDF 转 skill、读书、hallmark、反 AI 味、text-to-cad、CAD、3D 建模、STEP、URDF、i-have-adhd、ADHD、输出格式、精简输出、lemo-opuscar、代码做片、风格化短片、browser-skill、Browserskill、浏览器插件、bsk、officecli、Office CLI、docx/xlsx/pptx 命令行、逆向工程、二进制分析、漏洞利用、恶意软件、移动安全、固件分析、渗透测试、reverse-skill。
 ---
 
 # 按需工具集
@@ -451,6 +451,27 @@ officecli help pptx                   # 该格式全部元素
 
 ---
 
+### reverse-skill
+
+**源仓库**: <https://github.com/zhaoxuya520/reverse-skill>
+**使用说明**: 见 [README.md](https://github.com/zhaoxuya520/reverse-skill/blob/main/README.md)
+
+逆向工程技能集合。包含逆向工程、二进制分析、漏洞利用开发、恶意软件分析、移动应用安全、固件分析、浏览器自动化、文档处理、渗透测试等多个专项技能模块。通过技能路由器自动匹配任务到对应专项 skill。
+
+- **reverse-skill-router**：任务路由器，自动识别任务类型并分发到对应专项 skill
+- **re-engineering**：逆向工程通用技能（IDA/Ghidra/radare2、反编译、控制流/数据流分析）
+- **exploitation**：漏洞利用开发（ROP/JOP、堆利用、内核提权、绕过缓解措施）
+- **malware-analysis**：恶意软件分析（静态/动态分析、解包、C2提取、YARA、ATT&CK映射）
+- **mobile-reversing**：移动应用逆向（Android/iOS、Frida/Objection、混淆对抗、证书绑定绕过）
+- **firmware-reversing**：固件逆向（提取/解压、架构识别、Bootloader、硬件接口、OTA）
+- **browser-automation**：浏览器自动化（Playwright/Puppeteer、SPA爬取、反检测、截图/PDF/录像）
+- **documentation**：技术文档生成（架构/序列/类图、API文档、README/CHANGELOG、Mermaid/PlantUML）
+- **penetration-testing**：渗透测试（外部/内网/无线/Web/云/红队、漏洞扫描、权限提升、横向移动、C2/隧道/持久化、报告）
+
+适用场景：CTF、漏洞挖掘、固件分析、移动应用安全审计、恶意软件应急响应、浏览器自动化测试、安全文档编写、红队演练。
+
+---
+
 ## 工具选择
 
 | 场景 | 推荐工具 |
@@ -476,3 +497,4 @@ officecli help pptx                   # 该格式全部元素
 | 代码做片 / 风格化短片 / 程序化影片 | lemo-opuscar |
 | 浏览器自动化 / 用已登录状态取数填表 / 截图录像 | browser-skill |
 | 读写 docx、xlsx、pptx / Office 文档体检与改格式 | officecli |
+| 逆向工程 / 二进制分析 / 漏洞利用 / 固件 / 移动 / 浏览器自动化 / 文档 / 安全 | reverse-skill |
