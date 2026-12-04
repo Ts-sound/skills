@@ -103,7 +103,7 @@ python3 scripts/maintain_csv.py move-skill <name> <category>
 
 | 目录 | 说明 |
 |------|------|
-| `skills/` | 客户端扫描目录（按分类组织，当前 5 个分类 16 个 skill） |
+| `skills/` | 客户端扫描目录（按分类组织，当前 5 个分类 35 个 skill） |
 | `sources/` | 第三方 git submodule 缓存 |
 | `data/` | CSV 元数据（脚本维护） |
 | `scripts/` | 自动化脚本 |
@@ -121,7 +121,7 @@ python3 scripts/maintain_csv.py move-skill <name> <category>
 
 ## 已引入 Skills
 
-共 36 个，分布在 5 个分类（以 `skills/` 目录实际内容为准，插件会自动扫描并注入说明）。
+共 35 个，分布在 5 个分类（以 `skills/` 目录实际内容为准，插件会自动扫描并注入说明）。
 
 | Skill | 分类 | 来源 |
 |-------|------|------|
@@ -160,7 +160,6 @@ python3 scripts/maintain_csv.py move-skill <name> <category>
 | mermaid-diagram | engineering | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
 | dev-reflection | knowledge | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
 | project-docs | utility | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
-| using-superpowers | meta | [Ts-sound/superpowers](https://github.com/Ts-sound/superpowers) |
 
 > `caveman` 因上游删除目录，已转为本地维护，`sync.py` 对其报 warning 属预期。
 > `Ts-sound/superpowers` 为本地直拷（方案 B），未登记 `data/sub-repo.csv`，`sync.py` / `diff.py` 不管理。
