@@ -79,7 +79,7 @@
 - CSV 数据是唯一的来源记录，不维护单独的 catalog.md
 
 #### NF3: 兼容性
-- 兼容 opencode 和 Claude Code 的 skill 格式
+- 兼容 opencode、Claude Code 和 DSH 的 skill 格式
 - skills/ 目录结构不破坏客户端扫描机制
 
 #### NF4: 性能
@@ -171,7 +171,7 @@
 ```
 
 **说明：**
-- `skills/` 是 opencode 唯一扫描路径
+- `skills/` 是客户端唯一扫描路径
 - 每个分类作为 skills/ 的子目录，skill 以 `<skill-name>/SKILL.md` 形式存放
 - `sources/` 仅作为第三方源码缓存，不参与客户端扫描
 - `data/` 存放脚本维护的 CSV 数据，不手动编辑

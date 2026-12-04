@@ -4,7 +4,7 @@
 
 Skills 仓库是一个用于统一管理、引入和更新第三方 skills 的集中式仓库。它为 AI Agent 提供结构化的 skills 分类体系和完整的生命周期管理流程（引入、更新、调研）。
 
-仓库采用分类目录结构，通过 `skills/` 目录供 opencode/Claude Code 扫描，`sources/` 作为第三方源码缓存，`scripts/` 提供自动化能力。
+仓库采用分类目录结构，通过 `skills/` 目录供 opencode/Claude Code/DSH 扫描，`sources/` 作为第三方源码缓存，`scripts/` 提供自动化能力。
 
 ## Architecture
 
@@ -198,4 +198,4 @@ graph LR
 |------|------|
 | 客户端扫描路径 | 仅 `skills/` 目录会被扫描 |
 | Skill 格式 | 每个 skill 必须包含 `SKILL.md` |
-| 兼容性 | 兼容 opencode 和 Claude Code 的 skill 格式 |
+| 兼容性 | 兼容 opencode、Claude Code 和 DSH 的 skill 格式 |
