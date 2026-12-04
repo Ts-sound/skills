@@ -223,19 +223,23 @@ graph TD
 | 设计 | `brainstorming` | 用户参与的需求澄清 |
 | 拷问 | `grill-me` / `grill-with-docs` | 把模糊计划逼成明确决策（可选） |
 | 结构 | `project-structure` | 项目脚手架 |
+| 持续集成 | `project-ci-cd` | 项目初始化配 CI、验证阶段查流水线 |
 | 文档 | `project-docs` | 设计文档创建与同步 |
 | 规划 | `writing-plans` | 实施计划 |
 | 拆票 | `to-tickets` | 计划转可领取任务 |
-| 执行 | `executing-plans` / `subagent-driven-development` | 代码执行 |
-| 并行 | `dispatching-parallel-agents` | 独立任务并行 |
-| 隔离 | `using-git-worktrees` | 独立工作区（执行前统一前置） |
+| 执行 | `executing-plans` / `subagent-driven-development` | 代码执行（同会话 / 隔离并行） |
+| 并行 | `dispatching-parallel-agents` | 独立任务组并行 |
+| 隔离 | `using-git-worktrees` | 独立工作区（隔离并行执行） |
 | 测试 | `test-driven-development` | 先写失败测试 |
 | 调试 | `diagnosing-bugs` / `systematic-debugging` | 根因分析 |
 | 审查 | `requesting-code-review` | 代码质量检查 |
 | 反馈 | `receiving-code-review` | 审查意见处理 |
 | 验证 | `verification-before-completion` | 完成前证据 |
 | 收尾 | `finishing-a-development-branch` | 分支合并与清理 |
-| 复盘 | `dev-reflection` / `gen-practice-notes` | 流程反思与经验沉淀 |
+
+**不纳入编排的 skill**（用户直接调用，本 skill 不排阶段）：`find-skills`（入口）、`skill-creator`（元能力）、`caveman`（模式开关）、`humanizer-zh`（文本润色）、`md2talk-video`（一次性媒体）、`on-demand-toolkit`（装工具）、`python-uv`（Python 环境）。
+
+**收尾提醒（不自动执行）：** 完成开发时提醒用户可以自行调用 `dev-reflection`（流程反思）、`gen-practice-notes`（经验沉淀）、`kbase`（结论入库）——由用户决定，不排进阶段。
 
 **技能调用规则：**
 - 用 `skill` 工具加载技能内容，不凭记忆复述
@@ -299,7 +303,7 @@ stages:
 
 ### 收尾要闭环
 
-合并前跑 `verification-before-completion`，合并用 `finishing-a-development-branch`。任务收尾时用 `dev-reflection` 或 `gen-practice-notes` 把踩坑沉淀下来。
+合并前跑 `verification-before-completion`，合并用 `finishing-a-development-branch`。收尾时提醒用户可以自行调用 `dev-reflection` / `gen-practice-notes` / `kbase` 沉淀经验，不自动执行。
 
 ## 常见陷阱
 

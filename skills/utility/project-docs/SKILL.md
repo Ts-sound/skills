@@ -58,6 +58,10 @@ brainstorming → project-docs (docs/design/) → writing-plans (docs/plans/) �
 mermaid 图直接生成，不需要调用外部 skill。
 图表类型选择见 `rules/mermaid-diagram.md`。
 
+### 与 writing-for-agents
+
+`AGENTS.md` / `CLAUDE.md` 这类给 agent 看的项目规范由 `writing-for-agents` 负责，`project-docs` 只管 `docs/` 下的设计文档，两者不重叠。
+
 ## 何时使用
 
 - 用户说「创建设计文档」或「把架构写成文档」
