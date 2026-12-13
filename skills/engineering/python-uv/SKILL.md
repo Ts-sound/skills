@@ -10,6 +10,14 @@ description: uv 管理 Python 项目的规范：初始化、依赖分层、锁�
 1. **每个项目独立环境，绝不碰系统 Python。** 不得 `sudo pip install`，不得向系统解释器安装任何项目依赖。
 2. **`pyproject.toml` 是唯一项目配置源。** 依赖、Python 版本要求、镜像源、工具配置全部收敛到 `pyproject.toml`。
 3. **`uv.lock` 必须提交到版本控制。** 应用项目和库项目都应提交，以保证开发与部署可复现。
+
+### 1.3 `uv.lock` 提交决策表
+
+| 项目类型 | uv.lock 是否提交 | 理由 |
+|----------|------------------|------|
+| **应用/CLI/服务**（最终部署、供 `uvx` 安装） | ✅ **必须提交** | 锁定部署版本，clone 即用，CI 可复现 |
+| **库/包**（发布到 PyPI） | ✅ **建议提交** | 保证开发环境一致，发布时不随包分发 |
+| **模板/脚手架** | ❌ 不提交 | 使用者需自行解析最新依赖 |
 4. **CI 使用 `uv sync --locked`，禁止裸 `pip install -r requirements.txt`。** `--locked` 在锁文件与 `pyproject.toml` 不一致时直接失败，防止部署未经验证的依赖版本。
 5. **镜像源必须作为项目决策写入 `pyproject.toml`，随 `uv.lock` 一同提交。** 禁止开发者通过用户级配置或环境变量私下切换索引，避免锁文件漂移。
 
@@ -112,7 +120,16 @@ uv init --bare
 uv add -r requirements.txt
 ```
 
-`uv init --bare` 的行为是：**仅创建 `pyproject.toml`**，禁用 `README.md`、`src/` 树、`.python-version` 等额外文件的生成，也不会自动添加 `[build-system]`。对于已有完整目录结构的现有项目，这是侵入性最小的方式。
+`uv init --bare` 的行为是：**仅创建 `pyproject.toml`**，禁用 `README.md`、`src/` 树、`.python-version` 等额外文件的生成，**也不会自动添加 `[build-system]`**。对于已有完整目录结构的现有项目，这是侵入性最小的方式。
+
+> ⚠️ `uv init --bare` **不会写入 `[build-system]`**。
+> 若项目后续需要 `uv build` / 发布到 PyPI，需手动补全：
+> ```toml
+> [build-system]
+> requires = ["setuptools>=68.0", "wheel"]
+> build-backend = "setuptools.build_meta"
+> ```
+> 或改用 `uv init --lib` / 普通 `uv init` 再手动删多余文件。
 
 `uv add -r requirements.txt` 会将依赖写入 `pyproject.toml` 的 `[project.dependencies]`，同时生成 `uv.lock` 并创建/同步 `.venv/`。
 
@@ -179,6 +196,16 @@ uv python pin 3.12
 
 **开发工具必须放入 `[dependency-groups]`，不要放入 `optional-dependencies`。** Extras 是给用户用的，dependency-groups 是给开发者用的。PEP 735 的 `[dependency-groups]` 不会被打入分发包，且 `uv sync` 默认会安装 `dev` 组。
 
+### 6.1.1 `dependency-groups` 组名约定
+
+**组名约定**：
+- `dev` = 通用开发工具（`pytest`、`ruff`、`mypy`、`pre-commit`）
+- `test` = 仅测试相关（如 `pytest-cov`、`hypothesis`）
+- `docs` = 文档构建（`sphinx`、`mkdocs`）
+- `release` = 发布工具（`twine`、`build`）
+
+`uv sync` 默认安装 `dev` 组；CI 按需 `uv sync --group test --group docs`。
+
 ### 6.2 添加与移除依赖
 
 ```bash
@@ -232,6 +259,13 @@ default = true
 ```
 
 `default = true` 使该源成为默认索引，替代 PyPI 官方源。这是最适合团队的方式：配置随仓库走，克隆即生效，天然保证团队一致性，且会随 `uv.lock` 一同锁定。
+
+> **要求 uv ≥ 0.4.0**（2024-06 发布）。旧版本只支持 `[tool.uv]` 下的 `index-url` 字符串，不支持数组语法。
+> ```toml
+> # uv < 0.4.0 兼容写法（不推荐新项目用）
+> [tool.uv]
+> index-url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+> ```
 
 其他可选镜像：
 
@@ -310,6 +344,24 @@ uv run uvicorn main:app --reload
 
 `uv run` 的保证是：**命令永远在锁文件精确锁定的环境中执行**。如果环境缺失或锁文件过期，uv 会先自动锁定并同步，再执行命令。这是 uv 工作流中最重要的日常命令，应完全替代"`source .venv/bin/activate` → `python ...`"的旧模式。
 
+### 9.1 `uv run` 的隐式同步与缓存
+
+`uv run` 会在必要时自动 `uv sync`，**下载的 wheel 缓存在 `UV_CACHE_DIR`**（默认 `~/.cache/uv`）。
+
+**CI 必须设置缓存键包含 `uv.lock` 哈希**，并在最后清理：
+
+```yaml
+- uses: astral-sh/setup-uv@v5
+  with:
+    enable-cache: true
+    cache-key: ${{ runner.os }}-uv-${{ hashFiles('uv.lock') }}
+
+# 流水线末尾
+- run: uv cache prune --ci
+```
+
+**本地开发**：定期 `uv cache clean` 释放空间。
+
 
 ## 10. 工具运行：`uvx` 与 `uv tool run`
 
@@ -382,6 +434,15 @@ CMD ["python", "-m", "yourapp"]
 - **先复制 `pyproject.toml` + `uv.lock`，再 `uv sync`**，充分利用 Docker 层缓存。
 - Docker 中使用 **`uv sync --locked`**，与 CI 保持一致；避免 `--frozen`，因为它会忽略镜像源配置并直接使用锁文件中的 URL。
 
+### 12.1.1 `--locked` vs `--frozen` 选型对比
+
+| 标志 | 行为 | 适用场景 |
+|------|------|----------|
+| `--locked` | 校验锁文件一致性，**允许**按 `pyproject.toml` 镜像源重新下载 | **CI / Docker / 生产部署**（推荐） |
+| `--frozen` | 完全离线，**忽略** `pyproject.toml` 镜像源，直接用 `uv.lock` 里的硬编码 URL | 仅用于完全断网的离线构建镜像 |
+
+**实战**：`xcom-video-downloader` Dockerfile 用 `--locked`，清华镜像生效；若用 `--frozen` 会走 PyPI 官方源，国内极慢。
+
 ### 12.2 `.dockerignore`
 
 ```
@@ -433,6 +494,13 @@ jobs:
 
 `UV_INDEX_URL` 仅在 `--locked` 模式下参与解析；`--frozen` 会忽略它，直接使用 `uv.lock` 中硬编码的 URL。
 
+### 13.2.1 `--locked` vs `--frozen` 选型对比
+
+| 标志 | 行为 | 适用场景 |
+|------|------|----------|
+| `--locked` | 校验锁文件一致性，**允许**按 `pyproject.toml` 镜像源重新下载 | **CI / Docker / 生产部署**（推荐） |
+| `--frozen` | 完全离线，**忽略** `pyproject.toml` 镜像源，直接用 `uv.lock` 里的硬编码 URL | 仅用于完全断网的离线构建镜像 |
+
 
 ## 14. 反模式清单（Skill 红线）
 
@@ -453,7 +521,31 @@ jobs:
 - ❌ **从原机器复制 `.venv/` 到新 clone 的项目**（应依赖 `uv sync` 重建）
 
 
-## 15. 速查卡
+## 15. 附录：`pyproject.toml` 审查清单
+
+代码审查时可直接对照：
+
+- [ ] `[project]` 表完整：`name`、`version`、`description`、`requires-python`、`dependencies`
+- [ ] `[project.optional-dependencies]` 仅含面向用户的 extras
+- [ ] `[dependency-groups]` 含 `dev` 组，开发工具全在里面
+- [ ] `[build-system]` 存在（`setuptools`/`wheel` 或 `hatch`/`flit`/`pdm`）
+- [ ] `[tool.uv]` 镜像源用 `[[tool.uv.index]]` + `default = true`
+- [ ] 无 `[tool.pytest.ini_options]` 等工具配置散落在根表（应归入各自 `[tool.*]`）
+- [ ] 版本号单一事实来源：`[project].version` 或 `dynamic = ["version"]` + `hatchling`/`setuptools_scm`
+
+
+## 16. 实战暴露的小坑（FAQ / 反模式补充）
+
+| 现象 | 原因 | 修正 |
+|------|------|------|
+| `uv init` 报错 "project already exists" 但目录里只有 `setup.py` | uv 识别旧标识文件 | 用 `uv init --bare` 或先重命名 `setup.py` |
+| `uv sync` 报错 "no Python interpreter found" | 缺 `.python-version` 且系统无匹配版本 | `uv python install 3.12 && uv python pin 3.12` |
+| `uv run pytest` 找不到项目包 | 包未安装（非 editable） | `uv sync` 默认 editable；若 `--no-editable` 需 `uv add -e .` |
+| Docker 层缓存失效 | `COPY . .` 在 `uv sync` 前 | 先 `COPY pyproject.toml uv.lock .` 再 `uv sync`，最后 `COPY . .` |
+| 团队成员 `uv sync` 版本不一致 | 有人用 `UV_INDEX_URL` 环境变量覆盖 | 统一走 `pyproject.toml` 镜像源，禁用用户级配置 |
+
+
+## 17. 速查卡
 
 | 场景 | 命令 |
 |---|---|
