@@ -2,11 +2,11 @@
 
 ## Overview
 
-<!-- Brief description of the system and its purpose -->
+<!-- 简要说明系统目标、核心功能、适用范围及主要使用场景 -->
 
 ## Architecture
 
-<!-- High-level architecture diagram -->
+<!-- 描述系统整体架构及核心组件之间的关系 -->
 
 ```mermaid
 graph TD
@@ -26,18 +26,18 @@ graph TD
 ## Technical Decisions
 
 ### Architecture Choices
-- **Decision**: Brief description
-- **Rationale**: Why this approach was chosen
-- **Alternatives considered**: Other options evaluated
+- **Decision**: 简述架构决策及具体方案
+- **Rationale**: 说明选择该方案的原因及权衡
+- **Alternatives considered**: 列出评估过的替代方案及未采用的原因
 
 ### Technology Stack
-- **Language**: Python 3.10+
-- **Framework**: [Framework name]
-- **Database**: [Database choice]
+- **Language**: 填写主要开发语言及版本
+- **Framework**: 填写使用的框架及版本
+- **Database**: 填写使用的数据库及版本
 
 ## Data Model
 
-<!-- Core data structures and relationships -->
+<!-- 描述核心数据结构、实体属性、实体关系及关键约束 -->
 
 ```mermaid
 classDiagram
@@ -59,13 +59,13 @@ classDiagram
 
 ## Security Considerations
 
-- Authentication mechanism
-- Authorization model
-- Data protection measures
+- 认证机制及身份验证流程
+- 授权模型及访问控制规则
+- 敏感数据保护、传输加密及存储安全措施
 
 ## Deployment
 
-<!-- Deployment architecture and considerations -->
+<!-- 描述部署架构、运行环境、服务拓扑及部署约束 -->
 
 ```mermaid
 graph LR
