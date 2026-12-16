@@ -72,9 +72,19 @@ brainstorming → project-docs (docs/design/) → writing-plans (docs/plans/) �
 
 直接编写 Mermaid 图表，无需调用外部 skill。图表类型选择遵循 `rules/mermaid-diagram.md`。
 
+
 ### 与 writing-for-agents
 
-`AGENTS.md`、`CLAUDE.md` 等 Agent 项目规范由 `writing-for-agents` 负责；`project-docs` 仅管理 `docs/` 下的项目文档，两者职责分离。
+`project-docs` 负责管理 `docs/` 下的项目文档；`writing-for-agents` 负责管理 `AGENTS.md`、`CLAUDE.md` 等 Agent 项目规范。
+
+当项目文档结构、开发流程、技术约定或项目规范发生变更，且影响 Agent 的工作方式时：
+
+1. 检查现有 `AGENTS.md`、`CLAUDE.md` 是否需要同步。
+2. 需要新增或修改时，调用 `writing-for-agents` 完成。
+3. 不涉及 Agent 工作规范的文档变更，无需调用。
+
+两个 Skill 职责分离，不由 `project-docs` 直接编写或维护 Agent 规范。
+
 
 ## 何时使用
 
