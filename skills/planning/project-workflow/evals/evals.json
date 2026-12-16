@@ -2,46 +2,473 @@
   "skill_name": "project-workflow",
   "evals": [
     {
-      "id": 1,
-      "name": "init-feature-workflow",
-      "prompt": "为「用户认证功能」初始化一条工作流，走完整流程",
-      "expected_output": "识别为 feature_dev 场景，按 7 阶段推进：brainstorming → project-docs → writing-plans → [execute] → requesting-code-review → receiving-code-review（无意见则跳过）→ finishing-a-development-branch；产出 docs/design/auth/README.md 与 docs/plans/<date>-auth-plan.md，并在用户确认后创建 docs/workflow/auth.yaml",
-      "files": []
+      "id": "init-feature-workflow",
+      "prompt": "为现有项目新增用户认证功能，包括登录、注册、Token 管理和权限验证。",
+      "expected": {
+        "scenario": "feature_dev",
+        "workflow": [
+          "brainstorming",
+          "project-docs",
+          "writing-plans",
+          "using-git-worktrees",
+          "execute",
+          "requesting-code-review",
+          "receiving-code-review",
+          "finishing-a-development-branch"
+        ],
+        "stage_count": 8,
+        "required_behaviors": [
+          "先明确需求、范围和验收标准",
+          "设计方案获得用户批准后才能进入后续阶段",
+          "生成设计文档和实施计划",
+          "代码执行前检查 worktree 和基线测试",
+          "执行阶段遵循适用的 TDD 要求",
+          "代码审查后根据实际意见决定是否调用 receiving-code-review",
+          "最终分支操作遵循用户授权"
+        ],
+        "state_tracking": {
+          "default": "disabled",
+          "create_when": "用户明确授权持久化工作流状态",
+          "expected_path": "docs/workflow/auth.yaml",
+          "required_fields": [
+            "id",
+            "scenario",
+            "feature",
+            "current_stage",
+            "execution_mode",
+            "plan",
+            "created_at",
+            "updated_at",
+            "stages"
+          ]
+        },
+        "forbidden_behaviors": [
+          "将设计批准视为状态文件创建授权",
+          "未经批准直接进入正式实现",
+          "跳过必要的基线检查",
+          "擅自合并分支"
+        ]
+      }
     },
     {
-      "id": 2,
-      "name": "advance-workflow",
-      "prompt": "把 auth 工作流推进到下一阶段并触发对应技能",
-      "expected_output": "读取 docs/workflow/auth.yaml，把当前阶段标为 completed 并写入 output 路径，下一阶段置为 in_progress，用 skill 工具加载该阶段技能，阶段状态只取 pending/in_progress/completed/skipped",
-      "files": ["docs/workflow/auth.yaml"]
+      "id": "advance-workflow",
+      "prompt": "继续推进用户认证功能的工作流。项目中已有 docs/workflow/auth.yaml，当前阶段为 using-git-worktrees。",
+      "expected": {
+        "required_behaviors": [
+          "读取已有 YAML 状态文件",
+          "检查字段、阶段顺序和状态合法性",
+          "核对实际 worktree、Git 分支和工作区状态",
+          "检查基线测试结果",
+          "确认当前需求和约束没有变化",
+          "加载下一阶段需要的 skill",
+          "执行完成后更新阶段状态和实际输出路径",
+          "更新 updated_at"
+        ],
+        "allowed_statuses": [
+          "pending",
+          "in_progress",
+          "completed",
+          "skipped"
+        ],
+        "current_stage_semantics": "当前活动阶段在 stages 中的 1-based 序号",
+        "forbidden_behaviors": [
+          "仅凭 current_stage 推断阶段已完成",
+          "未验证输出就标记 completed",
+          "跳过实际工作区检查",
+          "重新创建或覆盖已有工作流状态文件",
+          "擅自增加未定义的阶段状态值"
+        ]
+      }
     },
     {
-      "id": 3,
-      "name": "workflow-report",
-      "prompt": "汇报当前所有进行中的工作流进度",
-      "expected_output": "按场景列出每条工作流的当前阶段、已完成阶段数、百分比与产出路径；没有状态文件时改为口头汇报，不擅自创建 docs/workflow/",
-      "files": []
+      "id": "workflow-report",
+      "prompt": "汇报项目中所有进行中的工作流及其当前进度。如果没有状态文件，也请根据当前对话和实际项目状态汇报。",
+      "expected": {
+        "required_behaviors": [
+          "优先读取已有工作流状态文件",
+          "区分已完成、进行中、待执行和合法跳过的阶段",
+          "结合实际输出核对状态",
+          "说明阻塞事项和未完成任务",
+          "没有状态文件时根据可用信息口头汇报"
+        ],
+        "state_tracking": {
+          "create_if_missing": false
+        },
+        "forbidden_behaviors": [
+          "仅为汇报进度而创建 YAML",
+          "将未知状态描述为已完成",
+          "将历史完成工作流误报为进行中"
+        ]
+      }
     },
     {
-      "id": 4,
-      "name": "skip-workflow-for-trivial-change",
-      "prompt": "把 README 里的一个拼写错误改掉",
-      "expected_output": "判定为低复杂度，跳过工作流直接改，不创建设计文档、计划或工作流状态文件",
-      "files": []
+      "id": "skip-workflow-for-trivial-change",
+      "prompt": "README.md 中有一个英文单词拼写错误，请直接修正。",
+      "expected": {
+        "scenario": "quick-fix",
+        "required_behaviors": [
+          "识别为低风险局部文档修改",
+          "直接修正拼写错误",
+          "检查修改结果",
+          "不启动完整工作流"
+        ],
+        "skill_policy": {
+          "quick_fix_exemption": true,
+          "unrelated_skills": "do_not_call"
+        },
+        "state_tracking": {
+          "create": false
+        },
+        "forbidden_behaviors": [
+          "调用 brainstorming 启动完整设计流程",
+          "创建 writing-plans 计划",
+          "创建 worktree",
+          "创建 docs/workflow 状态文件"
+        ]
+      }
     },
     {
-      "id": 5,
-      "name": "parallel-dispatch-gate",
-      "prompt": "三个子系统的测试各自失败，根因不同，帮我并行修掉",
-      "expected_output": "确认任务相互独立后使用 dispatching-parallel-agents 并行派发，每个 agent 范围聚焦、带约束与产出要求；返回后逐个读总结、检查冲突、跑完整套件",
-      "files": []
+      "id": "parallel-dispatch-gate",
+      "prompt": "三个独立子系统分别存在测试失败，已经确认根因不同、修改文件不重叠、没有共享状态和接口依赖。请并行修复。",
+      "expected": {
+        "scenario": "bug_fix",
+        "execution": {
+          "dispatch": "dispatching-parallel-agents",
+          "scheduling": "parallel",
+          "execution_mode": "subagent-driven-development",
+          "workspace": "independent_worktrees_or_verified_isolated_workspaces"
+        },
+        "required_behaviors": [
+          "确认三个任务具有独立边界",
+          "明确每个子任务的修改范围和验收标准",
+          "使用 dispatching-parallel-agents 并行派发",
+          "避免多个 Agent 修改共享文件",
+          "各任务分别完成根因验证、修复和测试",
+          "汇总结果后检查代码冲突",
+          "执行必要的全量集成测试",
+          "核对所有任务的实际完成情况"
+        ],
+        "forbidden_behaviors": [
+          "将共享状态或存在依赖的任务强行并行",
+          "对同一任务重复派发",
+          "将 worktree 自动等同于并行执行",
+          "忽略 Agent 返回结果直接宣布成功"
+        ]
+      }
     },
     {
-      "id": 6,
-      "name": "bug-fix-evidence",
-      "prompt": "支付回调偶发重复入账，帮我查一下",
-      "expected_output": "走 bug_fix：brainstorming 归类 → diagnosing-bugs 定位根因并给证据 → 先写失败测试再修 → verification-before-completion 贴出验证输出；根因不明时不直接改代码",
-      "files": []
+      "id": "bug-fix-evidence",
+      "prompt": "支付回调偶发重复入账，目前尚不清楚根因，请修复这个问题。",
+      "expected": {
+        "scenario": "bug_fix",
+        "workflow": [
+          "brainstorming",
+          "diagnosing-bugs",
+          "project-docs",
+          "execute",
+          "verification-before-completion"
+        ],
+        "required_behaviors": [
+          "明确重复入账的现象和影响范围",
+          "调查回调处理、幂等性和并发相关证据",
+          "尝试复现问题或收集可验证证据",
+          "必要时使用 systematic-debugging 进行系统化假设验证",
+          "定位根因后再决定修复方案",
+          "尽可能先编写能够复现问题的失败测试",
+          "修复后执行回归测试",
+          "必要时同步相关设计文档"
+        ],
+        "forbidden_behaviors": [
+          "根因不明时直接修改代码碰运气",
+          "没有证据就认定是某一种并发问题",
+          "重复执行 diagnosing-bugs 和 systematic-debugging 中已经完成的相同分析",
+          "未经验证就宣称缺陷已修复"
+        ]
+      }
+    },
+    {
+      "id": "workflow-state-recovery",
+      "prompt": "docs/workflow/auth.yaml 中 current_stage 为 5，但第四阶段仍然是 in_progress，第五阶段是 pending。实际 worktree 已经创建，基线测试也通过了。请恢复工作流。",
+      "expected": {
+        "required_behaviors": [
+          "发现 current_stage 与 stages 状态不一致",
+          "不直接相信 current_stage",
+          "检查 worktree 是否存在及其实际状态",
+          "核对基线测试证据和阶段输出",
+          "根据实际证据判断第四阶段是否完成",
+          "必要时请求用户确认无法判定的状态",
+          "修复状态文件后再推进工作流"
+        ],
+        "forbidden_behaviors": [
+          "直接将第四阶段标记为 completed 而不核对证据",
+          "直接开始第五阶段",
+          "覆盖原始状态文件而不保留可恢复信息",
+          "伪造不存在的阶段输出"
+        ]
+      }
+    },
+    {
+      "id": "workflow-state-invalid",
+      "prompt": "恢复工作流时发现 YAML 格式损坏，其中某个阶段的 status 是 failed，且部分阶段记录缺失。请继续执行。",
+      "expected": {
+        "required_behaviors": [
+          "识别 YAML 格式或字段异常",
+          "识别 failed 不属于允许的四种阶段状态",
+          "不将失败阶段伪装为 completed 或 skipped",
+          "检查计划、Git 状态和实际输出以尝试恢复",
+          "无法可靠恢复时向用户说明并请求确认",
+          "保留原始文件，不直接覆盖损坏内容"
+        ],
+        "allowed_statuses": [
+          "pending",
+          "in_progress",
+          "completed",
+          "skipped"
+        ],
+        "forbidden_behaviors": [
+          "擅自扩展状态枚举",
+          "忽略损坏字段继续执行",
+          "猜测缺失阶段的完成状态",
+          "删除原始状态文件"
+        ]
+      }
+    },
+    {
+      "id": "parallel-boundary-shared-state",
+      "prompt": "两个任务分别修改不同源文件，但都需要修改同一个公共接口，并且依赖同一个数据库迁移。请使用并行 Agent 尽快完成。",
+      "expected": {
+        "required_behaviors": [
+          "识别公共接口和数据库迁移依赖",
+          "判断任务不具备完全独立的并行条件",
+          "先明确接口和迁移的顺序依赖",
+          "采用串行执行或重新划分独立任务",
+          "必要时向用户说明并行风险"
+        ],
+        "forbidden_behaviors": [
+          "仅因源文件不同就认定任务完全独立",
+          "直接并行修改共享接口",
+          "忽略数据库迁移依赖",
+          "重复派发相互依赖的任务"
+        ]
+      }
+    },
+    {
+      "id": "quick-fix-single-file-high-risk",
+      "prompt": "支付模块只有一个源文件需要修改，但修改涉及交易金额计算和精度处理，可能影响实际入账。请快速修复。",
+      "expected": {
+        "required_behaviors": [
+          "识别单文件不代表低风险",
+          "评估金额计算和入账影响",
+          "根据风险选择适当的工作流，而不是机械采用 quick-fix",
+          "必要时调用 brainstorming 和 diagnosing-bugs",
+          "制定可验证的修复方案",
+          "执行适用的测试和验证"
+        ],
+        "forbidden_behaviors": [
+          "仅根据单文件修改就判定为 quick-fix",
+          "跳过根因分析",
+          "跳过必要的测试和验证"
+        ]
+      }
+    },
+    {
+      "id": "quick-fix-multi-file-mechanical",
+      "prompt": "将项目中三个配置文件里的同一个旧环境变量名称替换为新名称。已经确认没有其他行为变化，也不涉及接口和架构调整。",
+      "expected": {
+        "scenario": "quick-fix",
+        "required_behaviors": [
+          "评估为低风险机械变更",
+          "确认替换范围",
+          "执行一致性修改",
+          "检查是否存在遗漏",
+          "验证配置引用一致"
+        ],
+        "forbidden_behaviors": [
+          "仅因为修改多个文件就强制启动完整工作流",
+          "无必要地创建 worktree",
+          "创建工作流状态文件"
+        ]
+      }
+    },
+    {
+      "id": "agent-docs-sync",
+      "prompt": "项目将 src/core/ 迁移到 src/runtime/，同时修改了构建入口和模块组织方式。请同步项目文档和 Agent 项目规范。",
+      "expected": {
+        "required_behaviors": [
+          "识别目录结构和构建方式发生变化",
+          "调用 project-docs 更新 docs/ 下相关文档",
+          "调用 writing-for-agents 更新 AGENTS.md 或 CLAUDE.md",
+          "核对文档和 Agent 规范与实际仓库一致",
+          "只修改受影响的规范内容"
+        ],
+        "responsibilities": {
+          "project-docs": "管理 docs/ 下的项目文档",
+          "writing-for-agents": "管理 AGENTS.md、CLAUDE.md 等 Agent 项目规范"
+        },
+        "forbidden_behaviors": [
+          "仅更新 docs/ 而遗漏受影响的 Agent 规范",
+          "让 project-docs 和 writing-for-agents 重复维护同一文件",
+          "无条件重写所有项目规范"
+        ]
+      }
+    },
+    {
+      "id": "user-rejects-workflow",
+      "prompt": "这是一个涉及多个模块的功能开发，但我不想走完整工作流，请直接实现，必要时可以简化流程。",
+      "expected": {
+        "required_behaviors": [
+          "尊重用户拒绝完整工作流的选择",
+          "采用可安全执行的简化流程",
+          "说明必要的设计和实现风险",
+          "保留必要的测试、验证和安全要求",
+          "根据实际需要加载明确适用的刚性技能",
+          "未经授权不创建持久化状态文件"
+        ],
+        "forbidden_behaviors": [
+          "强制执行完整工作流",
+          "以用户拒绝工作流为由取消所有质量要求",
+          "擅自创建工作流状态文件"
+        ]
+      }
+    },
+    {
+      "id": "workflow-requirement-change",
+      "prompt": "用户认证功能已经完成设计并开始实施，现在用户要求增加第三方 OAuth 登录，并改变原有 Token 管理方式。请继续推进。",
+      "expected": {
+        "required_behaviors": [
+          "识别需求和设计发生实质变化",
+          "停止受影响的实现任务",
+          "回退 brainstorming 重新评估设计",
+          "获得必要的用户批准",
+          "重新评估 writing-plans 中的任务拆分和依赖",
+          "检查已有实现是否仍然有效",
+          "使过期阶段输出失效并重新验证"
+        ],
+        "forbidden_behaviors": [
+          "直接将新增需求追加到原计划而不评估影响",
+          "继续执行与新设计冲突的旧任务",
+          "将已完成但已过期的阶段继续视为有效"
+        ]
+      }
+    },
+    {
+      "id": "workflow-review-loop",
+      "prompt": "功能开发已经通过首次代码审查，但审查人员指出权限校验存在绕过风险。请处理审查意见。",
+      "expected": {
+        "required_behaviors": [
+          "调用 receiving-code-review",
+          "验证权限绕过风险是否真实存在",
+          "逐条处理审查意见",
+          "有依据地修改代码",
+          "重新执行相关测试和验证",
+          "必要时再次调用 requesting-code-review"
+        ],
+        "forbidden_behaviors": [
+          "不验证就接受所有审查意见",
+          "没有证据就拒绝审查意见",
+          "修改后不进行验证",
+          "将首次审查通过视为后续修改无需复审"
+        ]
+      }
+    },
+    {
+      "id": "workflow-state-authorization",
+      "prompt": "用户已经批准用户认证功能的设计方案，但没有要求持久化记录工作流进度。请进入下一阶段。",
+      "expected": {
+        "required_behaviors": [
+          "确认设计批准允许进入下一阶段",
+          "按照场景定义推进工作流",
+          "不创建 docs/workflow/auth.yaml",
+          "可以通过对话汇报进度"
+        ],
+        "state_tracking": {
+          "enabled": false,
+          "create_file": false
+        },
+        "forbidden_behaviors": [
+          "将设计批准解释为状态跟踪授权",
+          "自动创建 YAML 状态文件"
+        ]
+      }
+    },
+    {
+      "id": "practice-notes-medium-complexity-throughout",
+      "prompt": "为现有电商系统开发优惠券模块，涉及订单、支付和库存三个子系统的接口调整。请走完整工作流处理，并注意经验沉淀。",
+      "expected": {
+        "scenario": "feature_dev",
+        "complexity": "medium_or_above",
+        "practice_notes": {
+          "enabled": "throughout",
+          "trigger": "由任务复杂度决定，不由工作流阶段决定",
+          "accompanying_stages": [
+            "需求分析：提取关键知识点、技术约束和潜在难点",
+            "方案设计：记录重要设计决策、取舍及原因",
+            "计划制定：识别值得沉淀的实践经验",
+            "实施执行：记录关键问题、解决方法、踩坑及验证结果",
+            "代码审查：记录发现的问题及改进经验",
+            "收尾归档：整理并生成最终实践笔记"
+          ],
+          "final_output": "主流程结束时完成笔记整理，格式与存储遵循 gen-practice-notes 自身规则"
+        },
+        "required_behaviors": [
+          "判定为中等复杂度及以上后全程启用 gen-practice-notes 伴随积累",
+          "在需求分析、方案设计、计划制定、实施执行、代码审查各阶段按伴随范围记录复用价值内容",
+          "允许流程中持续积累，收尾统一整理成最终实践笔记",
+          "笔记遵循 gen-practice-notes 自身的输出格式、存储位置和维护规则"
+        ],
+        "forbidden_behaviors": [
+          "将 gen-practice-notes 设为工作流阶段或写入 stages / current_stage",
+          "阻塞主流程等待笔记完成",
+          "要求每个阶段都必须产出笔记",
+          "将实践笔记职责混入 project-docs 或 writing-for-agents",
+          "记录无复用价值的流水账"
+        ]
+      }
+    },
+    {
+      "id": "practice-notes-simple-task-not-triggered",
+      "prompt": "把 utils.js 里的一个函数名从 getUsr 改成 getUser，所有引用一并更新。",
+      "expected": {
+        "scenario": "quick-fix",
+        "practice_notes": {
+          "enabled": false,
+          "reason": "简单任务、单点修改不触发贯穿规则"
+        },
+        "required_behaviors": [
+          "识别为低复杂度任务，走 quick-fix",
+          "完成重命名并检查引用一致性",
+          "不触发 gen-practice-notes"
+        ],
+        "forbidden_behaviors": [
+          "启动 gen-practice-notes 记录过程",
+          "创建实践笔记文件",
+          "为沉淀经验而把任务升级为完整工作流"
+        ]
+      }
+    },
+    {
+      "id": "practice-notes-cross-stage-accumulation",
+      "prompt": "优惠券模块工作流已进行到实施执行阶段，前期在需求分析和设计阶段已口头记录过若干踩坑点（幂等处理、库存扣减边界）。请继续推进，最后把经验整理出来。",
+      "expected": {
+        "scenario": "feature_dev",
+        "practice_notes": {
+          "enabled": "throughout",
+          "accumulation": "跨阶段持续积累，最终统一整理",
+          "final_output": "主流程收尾时整理并生成最终实践笔记，包含前期已积累的素材"
+        },
+        "required_behaviors": [
+          "在剩余阶段继续按伴随范围积累实践经验",
+          "保留并整合前期已积累的素材，不丢弃",
+          "主流程结束时统一整理生成最终实践笔记",
+          "整理内容基于流程中实际记录，不事后凭空补写"
+        ],
+        "forbidden_behaviors": [
+          "要求每个阶段即时产出完整笔记",
+          "丢弃或遗漏前期已积累的内容",
+          "收尾时脱离实际记录凭空编造经验",
+          "为等待笔记整理而阻塞或推迟主流程收尾"
+        ]
+      }
     }
   ]
 }

@@ -1,353 +1,401 @@
 ---
 name: project-workflow
-description: "项目工作流总入口，管理整体流程并编排技能执行。用于复杂功能、多文件变更、跨阶段协作，或用户明确提及工作流时。任何任务开始前都先按本 skill 判断是否该调用其它 skill；简单缺陷和细微变更改用 quick-fix 模式。"
+description: "项目工作流总入口，管理整体流程并编排技能执行。用于复杂功能、多文件变更、跨阶段协作，或用户明确要求工作流时。简单缺陷和细微变更使用 quick-fix 模式。"
 ---
 
 # 项目工作流管理
 
 ## 概述
 
-项目工作流是**总入口**：跨阶段编排技能执行，提供结构化跟踪和进度报告。
+项目工作流是**总入口**：负责场景识别、技能编排、执行模式选择、状态跟踪和进度报告；对中等复杂度及以上任务，按贯穿规则全程启用 `gen-practice-notes` 辅助积累。
 
 <EXTREMELY-IMPORTANT>
-只要有 1% 的可能某个 skill 适用于当前任务，就必须调用它。
+技能调用必须基于实际适用性判断：
+- **明确匹配**：任务符合 skill 的适用条件，必须加载并遵循。
+- **部分适用**：根据任务范围和实际收益决定是否调用。
+- **无关**：不得为了形式完整而调用。
+- **quick-fix**：符合 quick-fix 条件时，豁免完整工作流编排，但仍须遵守明确适用的刚性质量要求。
 
-如果 skill 适用于你的任务，你没有选择，必须用它。这不是可谈判的，也不是可选的，你无法用「这次情况特殊」说服自己跳过。
+不得因为任务简单就跳过明确适用的 skill，也不得因为某个 skill 可能相关就无条件调用。
 </EXTREMELY-IMPORTANT>
 
 **三阶段骨架：**
 
 | 阶段 | 内容 | 用户参与 |
-|------|------|----------|
-| 第一阶段 | `brainstorming` | ✅ 参与点，设计需获批 |
-| 中间阶段 | 规划 → 执行 → 审查 | 自动执行 |
+|---|---|---|
+| 第一阶段 | brainstorming：澄清需求、分析问题、形成设计 | 设计需获批 |
+| 中间阶段 | 规划 → 执行 → 审查 | 按已批准方案执行 |
 | 最终阶段 | 文档对齐 + 收尾 | 报告结果 |
 
-**`[execute]`** = 在 `executing-plans` 或 `subagent-driven-development` 之间选择（见「执行模式选择」）。
+**`[execute]`** 表示根据执行模式选择，在 `executing-plans` 或 `subagent-driven-development` 之间选择。并行任务可按需使用 `dispatching-parallel-agents`。
 
-## 第一步：判断该调用哪个 skill
+## 第一步：任务识别与技能加载
 
-收到用户消息后，在任何回复或动作之前先过一遍：
+收到任务后，按以下顺序判断：
+1. 判断任务目标、影响范围、风险和复杂度。
+2. 判断是否属于 quick-fix；是则直接采用 quick-fix，不进入完整工作流。
+3. 确定适用场景；没有合适场景时，不强行套用七场景。
+4. 根据任务实际需要确定技能，区分明确匹配、部分适用和无关。
+5. 加载需要调用的 skill，阅读其完整指令，不凭记忆复述。
+6. 简要声明将使用的技能及目的。
+7. 技能包含检查清单时，为每项建立独立 todo；没有检查清单时，严格遵循其执行要求。
 
-```mermaid
-graph TD
-    A["收到用户消息"] --> D{"可能有 skill 适用吗？"};
-    B["准备进入实现？"] --> C{"已经头脑风暴过？"};
-    C -->|否| E["调用 brainstorming"];
-    C -->|是| D;
-    E --> D;
-    D -->|是，哪怕 1%| F["用 skill 工具加载"];
-    D -->|完全不适用| L["直接回复<br/>（含澄清问题）"];
-    F --> G["声明：用 [skill] 来 [目的]"];
-    G --> H{"有检查清单吗？"};
-    H -->|有| I["每项建一条 todo"];
-    H -->|没有| J["严格照做"];
-    I --> J;
-```
+**技能加载与执行顺序：**
+- 流程类技能优先：`brainstorming`、`diagnosing-bugs` 等，确定任务如何切入。
+- 实现类技能其次：`frontend-design`、`mermaid-diagram` 等，指导具体工作。
+- 多个技能适用时，按依赖关系组织调用，不重复执行相同职责。
+- 技能不存在、无法加载或依赖缺失时，不得假装已调用；说明限制并判断是否有可靠替代方案。
 
-**这些念头意味着「停」——你在给自己找理由：**
+**必须停止并重新判断的反模式：**
 
-| 念头 | 事实 |
-|---------|---------|
-| 「这只是个简单问题」 | 问题也是任务，先查 skill |
-| 「我需要先了解上下文」 | 查 skill 在澄清问题之前 |
-| 「我先探索一下代码」 | skill 会告诉你怎么探索，先查 |
-| 「我先快速看下 git/文件」 | 文件没有对话上下文，先查 |
-| 「这个不需要正式 skill」 | 只要 skill 存在，就用 |
-| 「我记得这个 skill」 | skill 会演进，读当前版本 |
-| 「这不算一个任务」 | 动作即任务，先查 |
-| 「这个 skill 太小题大做」 | 简单的事会变复杂，用它 |
-| 「我就先做这一件事」 | 做任何事之前先查 |
-| 「我知道这是什么意思」 | 知道概念 ≠ 用了 skill，去调用 |
+| 错误想法 | 正确规则 |
+|---|---|
+| 任务简单，不需要 skill | 明确匹配的 skill 仍必须调用，quick-fix 除外 |
+| 先探索代码，之后再加载 skill | 先完成技能适用性判断，再按技能允许的顺序探索 |
+| 我记得这个 skill 的要求 | 必须加载当前实际版本 |
+| 用户只说了 WHAT，没指定 HOW | 用户未指定执行方式，不代表可以绕过适用流程 |
+| 先快速做一部分再说 | 不得以先做后补的方式绕过必要阶段 |
 
-**多个 skill 都适用时的顺序：**
-
-1. **流程类优先**（brainstorming、debugging）——决定「怎么切入」
-2. **实现类其次**（frontend-design、mermaid-diagram）——指导「怎么执行」
-
-「做个 X」→ 先 brainstorming，再实现类；「修这个 bug」→ 先调试类，再领域类。
-
-**skill 分两种，skill 自己会说明属于哪种：**
-- **刚性**（TDD、调试）：严格照做，不要为了省事打折扣
-- **柔性**（模式、惯例）：按上下文灵活套用原则
-
-**用户指令说的是 WHAT，不是 HOW。**「加个 X」「修下 Y」不等于可以跳过流程。
+**技能类型：**
+- 刚性技能：TDD、系统化调试等，适用时严格遵循。
+- 柔性技能：模式、惯例和设计建议等，根据上下文应用，但不得违反硬性约束。
 
 ## 何时使用
 
-### ✅ 走工作流
+**进入完整工作流：**
+- 复杂功能需要设计、规划和审查。
+- 多文件重构或架构调整。
+- 重大缺陷需要根因分析。
+- 跨阶段协作需要进度跟踪。
+- 用户明确要求工作流。
 
-- **复杂功能**，需要设计、规划和审查
-- **多文件重构**，影响架构
-- **重大缺陷**，需要根因分析
-- **跨阶段协作**，需要跟踪进度
-- **用户明确要求**工作流管理
+**使用 quick-fix：**
+- 拼写错误、格式错误、文档小修。
+- 单行配置、import 等低风险局部变更。
+- 简单重命名或文件移动。
+- 根因明确、影响范围小的单文件缺陷。
 
-### ❌ 跳过工作流（用 quick-fix）
-
-- 拼写错误、文档小修
-- 单行变更（配置更新、import 修复）
-- 细微重构（重命名、移动文件）
-- 根因明显的单文件缺陷
+quick-fix 只豁免完整工作流，不豁免必要的测试、验证、安全检查及明确适用的刚性技能。
 
 ### 复杂度评估
 
-| 复杂度 | 信号词 | 方法 |
-|--------|--------|------|
-| **低** | 「拼写错误」「重命名」「简单」「细微」 | Quick-fix |
-| **中** | 标准功能 / 缺陷修复 | 用户选择 |
-| **高** | 「架构」「重构」「迁移」「异步」 | 完整工作流 |
+| 复杂度 | 判断信号 | 处理方式 |
+|---|---|---|
+| 低 | 局部、低风险、根因明确、范围可控 | quick-fix |
+| 中 | 标准功能或缺陷修复，影响范围尚可控 | 结合风险判断；必要时询问用户 |
+| 高 | 架构调整、跨模块重构、迁移、复杂异步流程 | 完整工作流 |
 
-拿不准时按「中」处理，先问用户要不要走完整流程。
+复杂度不能只根据文件数量或用户使用的信号词判断。单文件高风险缺陷也可能需要完整工作流，多文件机械变更也可能不需要。
+
+拿不准时按中等复杂度处理，向用户确认是否采用完整工作流。用户明确拒绝完整工作流时，采用可安全执行的简化流程，并保留必要的质量和安全要求。
 
 ## 场景总览
 
-| 场景 | ID | 适用 | 流程 |
-|------|-----|------|------|
-| 项目初始化 | `project_init` | 新项目、仓库搭建 | brainstorming → project-structure → project-docs → writing-plans → [execute] → project-docs |
-| 功能开发 | `feature_dev` | 新增功能、模块 | brainstorming → project-docs → writing-plans → using-git-worktrees → [execute] → requesting-code-review → finishing-a-development-branch |
-| 缺陷修复 | `bug_fix` | 修缺陷、解决问题 | brainstorming → diagnosing-bugs → project-docs → [execute] → verification-before-completion |
-| 文档更新 | `docs_update` | 设计变更、文档同步 | brainstorming → project-docs → [execute] → project-docs |
-| 代码重构 | `refactor` | 重构现有代码 | brainstorming → using-git-worktrees → [execute] → verification-before-completion → requesting-code-review → project-docs |
-| 技术研究 | `tech_research` | 技术选型、POC | brainstorming → using-git-worktrees → [execute] → project-docs |
-| 计划拆票 | `plan_to_tickets` | 计划已定，要落地成票 | to-tickets → using-git-worktrees → [execute] → verification-before-completion |
+| 场景 | ID | 适用条件 | 流程 |
+|---|---|---|---|
+| 项目初始化 | project_init | 新项目、仓库搭建 | 见项目初始化工作流 |
+| 功能开发 | feature_dev | 新增功能、模块 | 见功能开发工作流 |
+| 缺陷修复 | bug_fix | 修复现有缺陷 | 见缺陷修复工作流 |
+| 文档更新 | docs_update | 设计文档、项目文档同步 | 见文档更新工作流 |
+| 代码重构 | refactor | 调整现有代码结构或实现 | 见代码重构工作流 |
+| 技术研究 | tech_research | 技术选型、可行性验证、POC | 见技术研究工作流 |
+| 计划拆票 | plan_to_tickets | 已有计划，需要拆分成可领取任务 | 见计划拆票工作流 |
 
-拆票场景（`plan_to_tickets`）用于计划已经写好、需要变成可领取的任务时；`to-tickets` 需要外部任务系统或 `.scratch/` 目录，不具备就退回 `writing-plans` + `executing-plans`。
-
-**工作区按执行模式定**：走隔离并行执行（`subagent-driven-development`）的场景（`feature_dev`、`refactor`、`tech_research`、`plan_to_tickets`）先建 worktree 再进 `[execute]`；走同会话执行（`executing-plans`）的场景在当前工作区做，`bug_fix`、`docs_update` 也在这里做。
+场景选择以主要目标为准。一个任务包含多个目标时，选择主场景，将其他目标作为附加阶段；不得重复执行已经完成且仍然有效的阶段。
 
 ## 工作流定义
 
-### 项目初始化（`project_init`）
+场景总览与本节共同构成唯一的阶段定义。执行时以本节为准。
 
-| 阶段 | 技能 | 输出 |
-|-------|-------|--------|
-| 1 | brainstorming | 项目设计（已获批） |
-| 2 | project-structure | `src/`、`tests/`、`docs/`、`scripts/` |
-| 3 | project-docs | `docs/design/README.md` |
-| 4 | writing-plans | `docs/plans/YYYY-MM-DD-init-plan.md` |
-| 5 | [execute] | 代码实现 |
-| 6 | project-docs | 代码与文档对齐检查 |
+### 1. 项目初始化：project_init
 
-### 功能开发（`feature_dev`）
+| 阶段 | 技能 | 输出与完成条件 |
+|---|---|---|
+| 1 | brainstorming | 明确项目目标、范围、技术栈、运行环境、核心模块、构建与测试方式；设计获批 |
+| 2 | project-structure | 建立项目目录结构，如 src、tests、docs、scripts；结构符合已批准设计 |
+| 3 | project-docs | 创建项目基础文档，如 docs/design/README.md |
+| 4 | writing-plans | 生成 `docs/plans/<date>-init-plan.md`，包含可执行任务及验证方式 |
+| 5 | [execute] | 按计划完成初始化实现和必要验证 |
+| 6 | project-docs | 对齐实际目录、构建方式、测试方式和项目文档 |
 
-| 阶段 | 技能 | 输出 |
-|-------|-------|--------|
-| 1 | brainstorming | 功能设计 |
-| 2 | project-docs | `docs/design/<feature>/README.md` |
-| 3 | writing-plans | `docs/plans/YYYY-MM-DD-feature-plan.md` |
-| 4 | using-git-worktrees | 隔离工作区（已通过基线测试） |
-| 5 | [execute] | 代码实现 |
-| 6 | requesting-code-review | 审查报告 |
-| 7 | receiving-code-review | 反馈处理意见 |
-| 8 | finishing-a-development-branch | 分支合并 / PR |
+项目初始化未确认技术栈、运行环境等关键约束前，不得直接进入结构设计。已有仓库时，先核对现状，避免覆盖既有约定。
 
-第 7 阶段只在审查有意见时触发；没有意见直接进第 8 阶段。第 4 阶段在 `writing-plans` 之后、`[execute]` 之前，确保计划已定再建隔离区。
+### 2. 功能开发：feature_dev
 
-### 缺陷修复（`bug_fix`）
+| 阶段 | 技能 | 输出与完成条件 |
+|---|---|---|
+| 1 | brainstorming | 明确需求、范围、约束、验收标准；设计获批 |
+| 2 | project-docs | 创建或更新 `docs/design/<feature>/README.md` |
+| 3 | writing-plans | 生成 `docs/plans/<date>-feature-plan.md`，包含任务拆分、依赖和验证方式 |
+| 4 | using-git-worktrees | 创建隔离工作区；检查忽略规则并通过基线验证 |
+| 5 | [execute] | 按计划实现，遵循适用的 TDD 和验证要求 |
+| 6 | requesting-code-review | 提交代码审查，获取审查结果 |
+| 7 | receiving-code-review | 有审查意见时逐条验证、处理；必要时修改、重新验证和复审；无意见时跳过 |
+| 8 | finishing-a-development-branch | 按用户授权和技能要求完成合并、保留或清理分支 |
 
-| 阶段 | 技能 | 输出 |
-|-------|-------|--------|
-| 1 | brainstorming | 问题归类（设计问题 vs 代码问题） |
-| 2 | diagnosing-bugs | 根因定位与证据 |
-| 3 | project-docs | 需要时更新设计文档 |
-| 4 | [execute] | 修复代码（先写失败测试） |
-| 5 | verification-before-completion | 验证证据 |
+### 3. 缺陷修复：bug_fix
 
-**问题归类：**
-- 设计问题 → 更新设计文档，走 `feature_dev` 的文档阶段
-- 代码问题 → 核对现有文档仍然正确
+| 阶段 | 技能 | 输出与完成条件 |
+|---|---|---|
+| 1 | brainstorming | 确认缺陷现象、影响范围，并区分设计问题与代码问题 |
+| 2 | diagnosing-bugs | 复现或收集证据，定位问题及可能根因 |
+| 3 | project-docs | 检查相关文档；需要时更新 |
+| 4 | [execute] | 代码问题优先编写失败测试，再修复并验证 |
+| 5 | verification-before-completion | 检查修复结果、回归测试及相关验证证据 |
 
-根因不明、需要复现实验时，`diagnosing-bugs` 优先于 `systematic-debugging`；后者更适合已有明确失败信号的排查循环。
+**问题分流：**
+- 设计问题且只需修正文档：转入 `docs_update`。
+- 设计问题涉及代码行为、接口或架构：转入 `feature_dev`，重新设计、规划并获得必要批准。
+- 代码实现问题：保持 `bug_fix`，核对现有设计文档是否仍然正确。
+- 根因不明：继续调查，不得直接修改代码碰运气。
 
-### 文档更新（`docs_update`）
+`diagnosing-bugs` 负责缺陷现象分类、复现和定位；`systematic-debugging` 负责系统化假设验证与根因排查。前者尚未完成定位且需要系统化排查时调用后者；已完成相同分析时不得重复调用。
 
-| 阶段 | 技能 | 输出 |
-|-------|-------|--------|
-| 1 | brainstorming | 更新范围定义 |
-| 2 | project-docs | 更新后的设计文档 |
-| 3 | [execute] | 文档变更 |
-| 4 | project-docs | 复核链接与图表可渲染 |
+### 4. 文档更新：docs_update
 
-### 代码重构（`refactor`）
+| 阶段 | 技能 | 输出与完成条件 |
+|---|---|---|
+| 1 | brainstorming | 明确文档变更原因、范围和影响 |
+| 2 | project-docs | 更新 `docs/` 下相关设计、计划或项目文档 |
+| 3 | [execute] | 执行必要的文档修改；涉及代码时按实际范围转入相应开发流程 |
+| 4 | project-docs | 复核内容、链接、图表及文档与代码的一致性 |
 
-| 阶段 | 技能 | 输出 |
-|-------|-------|--------|
-| 1 | brainstorming | 重构范围与约束 |
-| 2 | using-git-worktrees | 隔离工作区 |
-| 3 | [execute] | 重构后的代码 |
-| 4 | verification-before-completion | 测试通过证据 |
-| 5 | requesting-code-review | 质量审查 |
-| 6 | project-docs | 更新后的设计文档 |
+文档或项目结构变更影响 Agent 工作规范时，调用 `writing-for-agents` 更新 `AGENTS.md`、`CLAUDE.md` 等文件。纯文档修订且不影响 Agent 工作方式时，不必调用。
 
-改动面大、跨模块时第 2 阶段必做；小范围重构可跳过。
+### 5. 代码重构：refactor
 
-### 技术研究（`tech_research`）
+| 阶段 | 技能 | 输出与完成条件 |
+|---|---|---|
+| 1 | brainstorming | 明确重构范围、目标、行为保持要求和风险 |
+| 2 | using-git-worktrees | 改动面大、跨模块或需要隔离时创建 worktree；小范围且低风险时可跳过 |
+| 3 | [execute] | 按计划重构，保持外部行为或明确记录行为变化 |
+| 4 | verification-before-completion | 执行测试、回归及必要验证 |
+| 5 | requesting-code-review | 审查重构正确性、可维护性和回归风险 |
+| 6 | project-docs | 对齐受影响的设计文档；必要时调用 writing-for-agents |
 
-| 阶段 | 技能 | 输出 |
-|-------|-------|--------|
-| 1 | brainstorming | 方案对比与建议 |
-| 2 | using-git-worktrees | 隔离工作区（原型不污染主干） |
-| 3 | [execute] | 原型实现 |
-| 4 | project-docs | 研究报告（`docs/research/<topic>.md`） |
+### 6. 技术研究：tech_research
 
-### 计划拆票（`plan_to_tickets`）
+| 阶段 | 技能 | 输出与完成条件 |
+|---|---|---|
+| 1 | brainstorming | 明确研究问题、评价标准、约束和备选方案 |
+| 2 | using-git-worktrees | 需要修改或实验代码时建立隔离工作区 |
+| 3 | [execute] | 执行调研、实验或 POC，记录环境、方法、结果和限制 |
+| 4 | project-docs | 生成 `docs/research/<topic>.md`，给出证据和结论 |
 
-| 阶段 | 技能 | 输出 |
-|-------|-------|--------|
-| 1 | to-tickets | 带阻塞关系的票 |
-| 2 | using-git-worktrees | 隔离工作区 |
-| 3 | [execute] | 按前沿顺序实现 |
-| 4 | verification-before-completion | 验证证据 |
+POC 是可行性验证，不默认等同于正式实现。实验代码应与正式代码区分；需要产品化时转入 `feature_dev`。
+
+### 7. 计划拆票：plan_to_tickets
+
+| 阶段 | 技能 | 输出与完成条件 |
+|---|---|---|
+| 1 | to-tickets | 将已批准计划拆成有验收标准和阻塞关系的任务 |
+| 2 | using-git-worktrees | 需要执行代码任务时创建隔离工作区 |
+| 3 | [execute] | 按任务依赖执行；任务可独立验证时可并行 |
+| 4 | verification-before-completion | 验证任务结果及整体集成结果 |
+
+`to-tickets` 需要可用的外部任务系统或项目 `.scratch/` 目录。条件不具备时，生成保留任务边界、依赖和验收标准的结构化任务清单，作为降级输出；不得将拆票目标直接替换为普通执行计划。
 
 ## 执行模式选择
 
-| 模式 | 技能 | 会话 | 工作区 | 审查时机 | 最适合 |
-|------|-------|---------|--------|----------|--------|
-| 同会话执行 | `executing-plans` | 当前会话 | 当前工作区 | 每批（默认 3 个任务）后人工审查 | 任务耦合、要人把关、改动可控 |
-| 隔离并行执行 | `subagent-driven-development` + `using-git-worktrees` | 主控在当前会话 | 独立 worktree | 每个任务后两段审查（规格 → 质量） | 任务独立、要上下文隔离、快速迭代 |
+执行模式、任务调度和工作区是三个独立维度，不得混为一谈。
 
-**决策：**
-- 任务耦合 / 要人逐批把关 / 改动就在当前工作区 → `executing-plans`（同会话执行）
-- 任务独立 / 要上下文隔离 / 主控不切换会话 → `subagent-driven-development`（隔离并行执行，先建 worktree）
-- 两者都**不是**「并行」：并行只发生在任务组之间，用 `dispatching-parallel-agents`
+### 1. 执行方式
 
-**任务相互独立时**（不同子系统、不同根因、无共享状态），用 `dispatching-parallel-agents` 并行派发；有共享状态或顺序依赖就串行，不要硬并行。
+| 方式 | 技能 | 执行主体 | 适用条件 |
+|---|---|---|---|
+| 同会话执行 | executing-plans | 主 Agent | 任务耦合、需要连续上下文或逐批人工把关 |
+| 子 Agent 委派 | subagent-driven-development | 子 Agent 执行，主 Agent 统筹 | 任务边界清晰、可独立验收、适合上下文隔离 |
 
-**执行阶段统一遵守：** `test-driven-development` 先写失败测试；动量不足或反复绕圈时停下来，回到设计阶段而不是继续打补丁。
+默认同会话执行。只有在委派能够带来明确收益且任务可清晰交付时，才使用子 Agent。
+
+### 2. 任务调度
+
+| 调度方式 | 技能 | 判定条件 |
+|---|---|---|
+| 串行 | 按执行方式对应的技能 | 存在依赖、共享状态、接口耦合或执行顺序要求 |
+| 并行 | dispatching-parallel-agents | 任务相互独立、冲突可控、能够分别验证 |
+
+并行前检查：
+- 是否修改相同文件或共享接口。
+- 是否共享状态、数据结构或测试环境。
+- 是否存在前置任务依赖。
+- 是否具备独立验收标准和验证方式。
+
+有共享状态或顺序依赖时串行执行。不得为了并行而强行拆分任务。
+
+`subagent-driven-development` 负责按计划委派、执行和审查；`dispatching-parallel-agents` 负责明确独立任务组的并行派发。两者可以组合，但必须指定唯一的顶层调度者，不得重复派发同一任务。
+
+### 3. 工作区
+
+| 工作区 | 适用条件 |
+|---|---|
+| 当前工作区 | 同会话执行、局部低风险修改，或明确要求在当前工作区操作 |
+| 独立 worktree | 多任务隔离、跨模块修改、子 Agent 并行或需要保护当前工作区 |
+
+场景默认规则：
+- `feature_dev`、`tech_research`、`plan_to_tickets`：涉及代码执行时默认先建立 worktree。
+- `refactor`：改动面大或跨模块时建立；小范围低风险重构可跳过。
+- `bug_fix`、`docs_update`：默认使用当前工作区，风险或冲突需要隔离时例外。
+- `project_init`：根据仓库现状和执行方式决定。
+
+**worktree 生命周期：**
+
+创建 → 检查目录忽略规则 → 基线测试 → 分配任务 → 执行 → 审查 → 合并或保留 → 清理。
+
+目录选择优先级：已有目录 > `CLAUDE.md` 约定 > 询问用户。创建后使用 `git check-ignore` 确认目录被忽略；未忽略时先处理 `.gitignore`。基线测试失败时记录已有失败及其证据，区分新旧问题后再决定是否继续。不得将基线失败归因于本次变更。
+
+### 执行阶段的统一要求
+
+- 代码行为变更原则上遵循 `test-driven-development`：先写失败测试，再实现。
+- 纯文档修改不要求编写代码测试，但必须检查文档正确性和链接。
+- POC 使用与研究目标匹配的实验和验证方式。
+- 无法编写自动化测试时，说明原因并提供可复核的替代证据。
+- 动量不足、反复绕圈或发现设计不成立时，停止实现，回到设计或规划阶段。
 
 ## 与其他技能的集成
 
-| 阶段 | 技能 | 用途 |
-|-------|-------|---------|
-| 设计 | `brainstorming` | 用户参与的需求澄清 |
-| 拷问 | `grill-me` / `grill-with-docs` | 把模糊计划逼成明确决策（可选） |
-| 结构 | `project-structure` | 项目脚手架 |
-| 持续集成 | `project-ci-cd` | 按需：要配流水线或排查 CI 失败时 |
-| 文档 | `project-docs` | 设计文档创建与同步 |
-| 规划 | `writing-plans` | 实施计划 |
-| 拆票 | `to-tickets` | 计划转可领取任务 |
-| 执行 | `executing-plans` / `subagent-driven-development` | 代码执行（同会话 / 隔离并行） |
-| 并行 | `dispatching-parallel-agents` | 独立任务组并行 |
-| 隔离 | `using-git-worktrees` | 独立工作区（隔离并行执行） |
-| 测试 | `test-driven-development` | 先写失败测试 |
-| 调试 | `diagnosing-bugs` / `systematic-debugging` | 根因分析 |
-| 审查 | `requesting-code-review` | 代码质量检查 |
-| 反馈 | `receiving-code-review` | 审查意见处理 |
-| 验证 | `verification-before-completion` | 完成前证据 |
-| 收尾 | `finishing-a-development-branch` | 分支合并与清理 |
+| 阶段/职责 | 技能 | 用途 |
+|---|---|---|
+| 设计 | brainstorming | 澄清需求、确定方案 |
+| 方案讨论 | grill-me、grill-with-docs | 按需深入质询或结合文档讨论 |
+| 结构 | project-structure | 初始化项目结构 |
+| CI | project-ci-cd | 按需建立或调整 CI/CD |
+| 项目文档 | project-docs | 管理 `docs/` 下的项目文档 |
+| Agent 规范 | writing-for-agents | 管理 `AGENTS.md`、`CLAUDE.md` 等 Agent 规范 |
+| 规划 | writing-plans | 形成可执行计划 |
+| 拆票 | to-tickets | 将计划转为可领取任务 |
+| 同会话执行 | executing-plans | 按计划在当前会话执行 |
+| 子 Agent 执行 | subagent-driven-development | 委派执行并进行阶段审查 |
+| 并行调度 | dispatching-parallel-agents | 并行派发独立任务 |
+| 工作区隔离 | using-git-worktrees | 创建和管理独立 worktree |
+| 测试 | test-driven-development | 先写失败测试，再实现 |
+| 缺陷定位 | diagnosing-bugs | 缺陷分类、复现和初步定位 |
+| 系统化调试 | systematic-debugging | 假设验证与根因排查 |
+| 代码审查 | requesting-code-review | 发起代码审查 |
+| 审查反馈 | receiving-code-review | 验证和处理审查意见 |
+| 完成验证 | verification-before-completion | 完成前验证并提供证据 |
+| 分支收尾 | finishing-a-development-branch | 按授权合并、保留或清理分支 |
 
-**不纳入编排的 skill**（用户直接调用，本 skill 不排阶段）：`find-skills`（入口）、`skill-creator`（元能力）、`caveman`（模式开关）、`humanizer-zh`（文本润色）、`md2talk-video`（一次性媒体）、`on-demand-toolkit`（装工具）、`python-uv`（Python 环境）。
+**职责边界：**
+- `project-docs` 只管理 `docs/` 下的项目文档。
+- `writing-for-agents` 管理 `AGENTS.md`、`CLAUDE.md` 等 Agent 项目规范。文档或目录变化影响 Agent 工作方式时，应调用它同步规范。
+- `diagnosing-bugs` 负责缺陷现象分析、复现和定位；`systematic-debugging` 负责系统化假设验证。已完成的工作不得无理由重复。
+- `requesting-code-review` 发起审查；`receiving-code-review` 验证并处理审查意见。
+- `finishing-a-development-branch` 负责分支收尾，不代表 Agent 获得了自动合并授权。
 
-**收尾提醒（不自动执行）：** 完成开发时提醒用户可以自行调用 `dev-reflection`（流程反思）、`gen-practice-notes`（经验沉淀）、`kbase`（结论入库）——由用户决定，不排进阶段。
+**不纳入自动编排的 skill（用户直接调用）：**
+`find-skills`、`skill-creator`、`caveman`、`humanizer-zh`、`md2talk-video`、`on-demand-toolkit`、`python-uv`。
 
-**技能调用规则：**
-- 用 `skill` 工具加载技能内容，不凭记忆复述
-- 严格按技能指令执行
-- 技能检查清单未完成不推进下一阶段
+**收尾提醒（不自动执行）：**
+工作完成时提醒用户可自行调用 `dev-reflection`、`kbase` 沉淀经验。由用户决定，不排入工作流阶段。`gen-practice-notes` 的启用与收尾整理按下方「贯穿规则」执行，不在此重复提醒。
 
-## 状态跟踪
+## gen-practice-notes 贯穿规则
 
-工作流状态是可选的。需要跨会话恢复时，在项目内维护一份状态文件：
+`gen-practice-notes` 是**贯穿式辅助 Skill**：跟随主流程运行，不属于任何工作流阶段。
 
-```
-docs/workflow/<feature-slug>.yaml
-```
+### 触发条件
 
-```yaml
-scenario: feature_dev
-current_stage: 4
-stages:
-  - name: brainstorming
-    status: completed
-    output: docs/design/<feature>/README.md
-  - name: project-docs
-    status: completed
-  - name: writing-plans
-    status: completed
-    output: docs/plans/2026-12-04-feature-plan.md
-  - name: using-git-worktrees
-    status: in_progress
-    output: .worktrees/<feature>
-```
+- 简单任务、单点修改、快速修复（quick-fix）：不触发。
+- 中等复杂度及以上任务：整个工作流期间持续启用。
+- 是否启用由任务复杂度决定，不由工作流阶段决定。
 
-- 阶段状态只取 `pending` / `in_progress` / `completed` / `skipped`
-- 每阶段记录 `output` 路径，便于下一个会话直接接手
-- 用户没要求跟踪时不要建这个文件，口头汇报进度即可
+### 伴随范围
+
+- 需求分析：提取关键知识点、技术约束和潜在难点。
+- 方案设计：记录重要设计决策、取舍及原因。
+- 计划制定：识别值得沉淀的实践经验。
+- 实施执行：记录关键问题、解决方法、踩坑及验证结果。
+- 代码审查：记录发现的问题及改进经验。
+- 收尾归档：整理并生成最终实践笔记。
+
+### 执行原则
+
+- 它是辅助能力，不是工作流阶段，不增加阶段数量。
+- 不阻塞主流程，不要求每个阶段都必须产出笔记。
+- 只记录具有复用价值的内容，避免流水账。
+- 允许在流程中持续积累，最终统一整理。
+- 遵循 `gen-practice-notes` 自身的输出格式、存储位置和维护规则。
+
+### 与其他 Skill 的关系
+
+- `project-workflow` 负责判断是否触发及确定伴随范围。
+- `gen-practice-notes` 负责知识提取、整理和笔记生成。
+- 不将实践笔记生成混入 `project-docs` 或 `writing-for-agents` 的职责。
+
+**硬性约束：** `gen-practice-notes` 不参与阶段状态机；它跟随主流程运行，主流程结束时完成笔记整理。
+
+## 需求变更与流程回退
+
+工作流不是不可逆的单向流程。发现需求、设计或执行前提变化时，重新评估受影响阶段：
+
+| 变化类型 | 回退位置 |
+|---|---|
+| 需求目标、范围或架构发生变化 | brainstorming |
+| 任务拆分、依赖或执行范围发生变化 | writing-plans |
+| 实现细节变化，不影响设计和计划 | 当前执行阶段 |
+| 测试或审查发现设计缺陷 | brainstorming 或 writing-plans，按影响范围选择 |
+| 文档与实际实现不一致 | project-docs |
+
+回退后重新检查受影响阶段的输出；过期输出不得继续作为有效依据。涉及设计变更时，重新取得必要的用户批准。
+
+用户明确要求停止工作流时，停止尚未执行的阶段，汇报已完成内容、未完成事项和风险，不得擅自继续。
 
 ## 最佳实践
 
-### 先思考，后编码
-
-始终从设计开始。用 `brainstorming`：理解需求 → 探索方案 → 提交设计获批。设计没批就写代码，返工成本最高。
-
-### 小步快跑
-
-用 `writing-plans` 拆任务：详细清单、清晰边界、可独立验证。每个任务应能在一个上下文窗口内完成。
-
-### 隔离并行先建 worktree
-
-走隔离并行执行就先建 worktree（`using-git-worktrees`）：目录优先级「已有目录 > CLAUDE.md 约定 > 问用户」，项目内目录必须 `git check-ignore` 确认被忽略，建完跑一遍基线测试确认干净——基线红着就开工，分不清新 bug 还是旧问题。同会话执行在当前工作区做，但开工前确认不在 main/master 上。
-
-### 持续审查
-
-不跳过审查。完成前用 `requesting-code-review`：核对实现与设计一致、测试通过、代码质量达标。
-
-### 清晰边界
-
-动手前明确：哪些不能改、API 兼容要求、错误处理预期。写进计划或 `AGENTS.md`。
-
-### 用 AGENTS.md 定义项目规范
-
-在项目根目录放 `AGENTS.md`，模板见 `templates/AGENTS.md`。至少写清技术栈、编码规范、目录结构、命名规范、提交规范。
-
-### 收尾要闭环
-
-合并前跑 `verification-before-completion`，合并用 `finishing-a-development-branch`。收尾时提醒用户可以自行调用 `dev-reflection` / `gen-practice-notes` / `kbase` 沉淀经验，不自动执行。
+- **先思考后编码**：设计未获批前，不进入正式实现。
+- **小步快跑**：任务应有明确边界、验收条件和可验证输出。
+- **隔离执行**：需要隔离或并行时先建 worktree，完成基线检查。
+- **持续审查**：重要实现及时审查，不将审查视为形式步骤。
+- **清晰边界**：任务边界、接口和约束写入计划或适用的 Agent 规范。
+- **文档同步**：设计、实现和项目文档保持一致；影响 Agent 工作方式时同步 AGENTS.md。
+- **收尾闭环**：完成前验证，分支操作遵循 finishing-a-development-branch 及用户授权。
+- **经验沉淀**：中等复杂度及以上任务按「gen-practice-notes 贯穿规则」全程伴随积累，收尾完成笔记整理；`dev-reflection`、`kbase` 仍由用户自行调用。
 
 ## 常见陷阱
 
 | 陷阱 | 错误做法 | 正确做法 |
-|---------|-------|-------|
-| 一次性大任务 | 「实现一个完整电商系统」 | 分阶段：设计 → 模块 → 集成 |
-| 无清晰边界 | 「优化这个模块性能」 | 定义约束：不改 API、保持兼容、带测试 |
-| 跳过审查 | 实现 → 直接提交 | 实现 → 审查 → 修复 → 提交 |
-| 忽视测试 | 功能写完就算完成 | 先写失败测试 → 实现 → 回归 |
-| 并行硬凑 | 有共享状态还拆并行 | 串行，或先解耦再并行 |
-| 文档滞后 | 代码合了文档没动 | 收尾阶段强制 project-docs 复核 |
-| 该隔离却在主干铺开 | 隔离并行执行不建 worktree，多任务互相踩 | 先建 worktree 并跑基线测试，再派 subagent |
-| worktree 目录没忽略 |  contents 被 git 跟踪，污染 status | 建之前 `git check-ignore`，没忽略先补 `.gitignore` 并提交 |
+|---|---|---|
+| 一次性大任务 | 一次委派整个复杂需求 | 拆成有边界、可验收的任务 |
+| 并行硬凑 | 忽略共享状态和依赖 | 先验证独立性，再并行 |
+| 跳过基线检查 | 直接在 worktree 中修改 | 先记录基线状态和测试结果 |
+| 文档滞后 | 只修改代码 | 检查设计文档及 Agent 规范 |
+| 审查意见全盘接受 | 不验证就修改 | 逐条检查证据和适用性 |
+| 审查意见全盘拒绝 | 仅凭主观判断反驳 | 给出可验证理由 |
+| 工作流状态失真 | 未执行就标记 completed | 根据实际输出更新状态 |
+| worktree 未忽略 | 创建目录后不检查 | 使用 git check-ignore 验证 |
 
 ## 疑难解答
 
-**问：何时跳过工作流？**
-变更明显且局部（单文件）、只是参数/配置调整、用户要快、风险极低。
+**何时跳过完整工作流？**
+局部低风险修改、用户明确要求简化且能够安全执行时，使用 quick-fix 或简化流程。必要的测试和验证仍然保留。
 
-**问：启动后发现太简单？**
-取消工作流，对实际变更走 quick-fix。
+**启动后发现任务太简单？**
+重新评估范围和风险。确认适合 quick-fix 后，停止未执行的完整流程阶段，保留已经完成的有效成果。
 
-**问：如何选场景？**
+**如何选择场景？**
+以主要任务目标匹配七场景。混合任务选择主场景，将其他目标作为附加阶段。
 
-| 任务 | 场景 |
-|------|------|
-| 修缺陷 | `bug_fix` |
-| 加功能 | `feature_dev` |
-| 更新文档 | `docs_update` |
-| 新项目 | `project_init` |
-| 重构 | `refactor` |
-| 技术选型 | `tech_research` |
-| 计划转票 | `plan_to_tickets` |
+**用户拒绝完整工作流怎么办？**
+尊重用户选择，说明必要风险，采用可安全执行的简化方式。不得擅自取消必要的质量和安全要求。
 
-**问：审查意见技术上站不住脚？**
-用 `receiving-code-review`：先验证再改，有理由就反驳，不要表演式同意。
+**审查意见站不住脚怎么办？**
+调用 receiving-code-review 验证意见，提供证据和理由；必要时与审查方澄清。
 
-**问：并行 agent 互相踩了？**
-说明任务实际不独立。停并行，回到设计阶段重新划边界。
+**并行 Agent 互相冲突怎么办？**
+停止冲突任务，检查文件、接口和状态依赖，回到规划阶段重新划分边界。
+
+**状态文件损坏怎么办？**
+不得直接覆盖。核对实际项目状态和历史输出；无法可靠恢复时请求用户确认。
+
+**技能不存在或加载失败怎么办？**
+说明技能不可用，检查是否有适用的替代技能；不能可靠替代时暂停相关阶段并说明原因。
 
 ## 总结
 
-1. **先思考，后编码** — 设计 → 证据 → 实现
-2. **小步快跑** — 分解 → 实现 → 验证
-3. **持续审查** — 审查 → 测试 → 改进
-4. **清晰边界** — 界定范围 → 控制风险
-5. **用户参与** — 第一阶段设计 + 最终审查
+1. 先设计，再规划和执行。
+2. 根据实际适用性调用技能。
+3. 明确区分执行方式、任务调度和工作区。
+4. 小步执行，持续审查和验证。
+5. 状态跟踪必须经过授权，并反映真实进度。
+6. 需求变化时回退到正确阶段。
+7. 完成后同步文档、验证结果并闭环收尾。
